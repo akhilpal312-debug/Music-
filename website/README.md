@@ -5,7 +5,7 @@ Next.js app that lives beside the Android project and deploys to Vercel from the
 `website` root directory.
 
 - Production: <https://comfort-akhilpal312-9636.vercel.app>
-- APK download: `/downloads/Comfort-v0.0.1.apk` (served by the same deployment)
+- APK download: `/downloads/Comfort-v0.0.11.apk` (served by the same deployment)
 
 ## Stack
 
