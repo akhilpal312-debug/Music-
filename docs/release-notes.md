@@ -1,3 +1,35 @@
+## What's new in 0.0.12
+
+- **Comfort chooses the next song instead of shuffling a station.** When the
+  queue runs out, what plays is ranked against what this listener actually
+  plays, finishes and skips — on the phone, in the background, with nothing
+  asked and nothing uploaded. Contexts are predicted from the hour and from how
+  the last few songs went; they are a guess that reorders, never a
+  questionnaire.
+- **Repeats are the thing it fixes.** A song cannot come back within the last
+  fifty (fewer in a small library), the same artist does not play twice in a
+  row, one album cannot take over, and a song skipped a moment ago is not
+  offered again. Repeat mode still means repeat.
+- **A heart now counts.** Likes are learned separately from plays, so a song
+  liked once outranks one skipped through in the background.
+- **Settings → Playback → Music intelligence.** See how much has been learned,
+  pick a listening context by hand for an evening, or reset all of it. The
+  profile never leaves the phone and is deleted with the app.
+- **Updates carry a checksum.** Releases are checked against a published
+  SHA-256 before Android installs them, and required releases can no longer be
+  dismissed. Installs that came from Google Play use Play's own update flow
+  instead of the APK download.
+
+## Update information
+
+- Version: 0.0.12 (versionCode 81)
+- Signed with the project's release key, certificate SHA-256
+  `9b3e6267f6617c4a623bd281d3e4093629fbb58c377828497a67a5f18ac920fb` — the same
+  key as every release since 0.0.4, so it installs over any of them without an
+  uninstall
+- The notes you are reading are the ones the update sheet shows, under the
+  version number
+
 ## What's new in 0.0.11
 
 - **The app asks for a star, once.** Comfort lives in one GitHub repository
