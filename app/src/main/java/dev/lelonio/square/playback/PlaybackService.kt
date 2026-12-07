@@ -332,7 +332,27 @@ class PlaybackService : MediaLibraryService() {
                     val currentUris = (0 until player.mediaItemCount)
                         .mapNotNull { player.getMediaItemAt(it).mediaId }
                         .toSet()
-                    val newTracks = catalogTracks.filter { it.uri !in currentUris }.take(toAdd)
+                    // The source offered a station; which of it plays is
+                    // Comfort's choice. Ranked against the learned profile and
+                    // the predicted context, with the anti-repeat rules on —
+                    // see Recommender. Anything already in the queue is dropped
+                    // after ranking, so a song cannot be chosen because it was
+                    // ruled out here.
+                    val ranked = container.personalization.rank(
+                        tracks = catalogTracks.map { it.toProfileTrack() },
+                        librarySize = catalogTracks.size,
+                        repeatEnabled = player.repeatMode != androidx.media3.common.Player.REPEAT_MODE_OFF,
+                    )
+                    android.util.Log.i(
+                        TAG,
+                        "autoplay: ${container.personalization.moodNow().mood} " +
+                            "(${ranked.size} candidates)",
+                    )
+                    val order = ranked.map { it.uri }
+                    val newTracks = order
+                        .filter { it !in currentUris }
+                        .mapNotNull { uri -> catalogTracks.firstOrNull { it.uri == uri } }
+                        .take(toAdd)
                     // Nothing came back, so this song has not had its answer:
                     // letting the next moment ask again is what keeps one empty
                     // station reply from ending autoplay for the whole session.
@@ -472,6 +492,25 @@ class PlaybackService : MediaLibraryService() {
         scope.launch {
             container.likedStore.likedTracks.collect {
                 redrawButtons()
+            }
+        }
+
+        // A like is a decision rather than a play, and the strongest signal the
+        // recommender gets, so it is heard separately from the history: a song
+        // heard once and liked counts for more than one heard ten times.
+        scope.launch {
+            var seen = container.likedStore.likedTracks.value
+            container.likedStore.likedTracks.collect { liked ->
+                val added = liked - seen
+                seen = liked
+                if (added.isEmpty()) return@collect
+                val item = player.currentMediaItem
+                added.forEach { uri ->
+                    val track = item?.takeIf { it.mediaId == uri }
+                        ?.let { profileOf(it) }
+                        ?: dev.lelonio.square.intelligence.ProfileTrack(uri)
+                    container.personalization.liked(track, liked = true)
+                }
             }
         }
 
@@ -1805,6 +1844,40 @@ class PlaybackService : MediaLibraryService() {
     /** The last song this service queued for keeping; see [startListeningRecorder]. */
     private var autoKept: String? = null
 
+    /** The song the recommendation engine is counting right now. */
+    private var comfortPlaying: dev.lelonio.square.intelligence.ProfileTrack? = null
+
+    /** How much of it has been heard, in milliseconds; see [startListeningRecorder]. */
+    private var comfortPlayedMs = 0L
+
+    /** Whether the last change of song was the track ending rather than a skip. */
+    @Volatile private var comfortAutoAdvanced = false
+
+    /**
+     * A catalogue track in the shape the recommender reads.
+     *
+     * The credited artists, not the joined line, because an artist rule should
+     * see both halves of a collaboration.
+     */
+    /** The playing item in the shape the recommender reads; see [toProfileTrack]. */
+    private fun profileOf(item: androidx.media3.common.MediaItem): dev.lelonio.square.intelligence.ProfileTrack {
+        val metadata = item.mediaMetadata
+        return dev.lelonio.square.intelligence.ProfileTrack(
+            uri = item.mediaId,
+            artists = creditedArtists(metadata.extras).map { it.name }
+                .ifEmpty { listOfNotNull(metadata.artist?.toString()) },
+            album = metadata.albumTitle?.toString().orEmpty(),
+            durationMs = metadata.durationMs ?: 0L,
+        )
+    }
+
+    private fun CatalogTrack.toProfileTrack() = dev.lelonio.square.intelligence.ProfileTrack(
+        uri = uri,
+        artists = artists.map { it.name }.ifEmpty { listOf(artist) }.filter { it.isNotBlank() },
+        album = album,
+        durationMs = durationMs,
+    )
+
     /** Measures only playback on this device, independently of the activity. */
     private fun startListeningRecorder() {
         val sampler = dev.lelonio.square.data.ListeningSampler()
@@ -1815,6 +1888,11 @@ class PlaybackService : MediaLibraryService() {
             var previouslyPlaying = false
             val listener = object : androidx.media3.common.Player.Listener {
                 override fun onMediaItemTransition(item: androidx.media3.common.MediaItem?, reason: Int) {
+                    // Read here rather than after the switch, because the loop
+                    // below only notices a second later and by then the reason
+                    // is gone: this is what tells a song heard out from one
+                    // skipped, which is the whole of the learning signal.
+                    comfortAutoAdvanced = reason == androidx.media3.common.Player.MEDIA_ITEM_TRANSITION_REASON_AUTO
                     sampler.sample(null, false, System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime())?.let { event ->
                         owner?.let { account -> scope.launch { container.listeningStore.record(event, account) } }
                     }
@@ -1867,6 +1945,28 @@ class PlaybackService : MediaLibraryService() {
                             container.downloads.addSingle(track)
                             dev.lelonio.square.download.DownloadService.start(this@PlaybackService)
                         }
+                    }
+                    // What this listener thinks of what is playing. The
+                    // listening history above is per account and has no notion
+                    // of a skip; this is the recommender's own, and it is what
+                    // the next song is chosen from — see Personalization.
+                    val nowTrack = track?.toProfileTrack()
+                    if (nowTrack?.uri != comfortPlaying?.uri) {
+                        comfortPlaying?.let { previous ->
+                            container.personalization.finished(
+                                track = previous,
+                                playedMs = comfortPlayedMs,
+                                autoAdvanced = comfortAutoAdvanced,
+                            )
+                        }
+                        comfortPlayedMs = 0L
+                        comfortAutoAdvanced = false
+                        comfortPlaying = nowTrack
+                        if (nowTrack != null) container.personalization.started(nowTrack)
+                    } else if (nowTrack != null && player.isPlaying && !remote) {
+                        // This loop runs once a second, so a second is what has
+                        // been heard; the nominal length of the song is not.
+                        comfortPlayedMs += 1_000L
                     }
                     val tick = android.os.SystemClock.elapsedRealtime()
                     val event = sampler.sample(track, player.isPlaying && !remote, System.currentTimeMillis(), tick)

@@ -44,6 +44,9 @@ class UpdateService : Service() {
         val url = intent?.getStringExtra(EXTRA_URL)
         val version = intent?.getStringExtra(EXTRA_VERSION).orEmpty()
         val bytes = intent?.getLongExtra(EXTRA_BYTES, 0L) ?: 0L
+        // The published digest, carried through the service because the fetch
+        // is what has the file in hand to check it against.
+        val sha256 = intent?.getStringExtra(EXTRA_SHA256).orEmpty()
 
         if (url.isNullOrEmpty()) return START_NOT_STICKY
 
@@ -61,7 +64,7 @@ class UpdateService : Service() {
 
         val updater = (applicationContext as SquareApplication).updater
         scope.launch {
-            updater.fetch(url, version, bytes) { progress ->
+            updater.fetch(url, version, bytes, sha256) { progress ->
                 notify(version, progress)
             }
             stopSelf()
@@ -117,6 +120,7 @@ class UpdateService : Service() {
         private const val EXTRA_URL = "url"
         private const val EXTRA_VERSION = "version"
         private const val EXTRA_BYTES = "bytes"
+        private const val EXTRA_SHA256 = "sha256"
 
         /** Starts the download; safe to call twice, the second is ignored. */
         fun start(context: Context, update: Updater.State.Available) {
@@ -124,6 +128,7 @@ class UpdateService : Service() {
                 .putExtra(EXTRA_URL, update.url)
                 .putExtra(EXTRA_VERSION, update.version)
                 .putExtra(EXTRA_BYTES, update.bytes)
+                .putExtra(EXTRA_SHA256, update.sha256)
             context.startForegroundService(intent)
         }
     }

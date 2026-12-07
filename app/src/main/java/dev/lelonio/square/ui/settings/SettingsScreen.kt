@@ -44,6 +44,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import dev.lelonio.square.update.Updater
 import kotlinx.coroutines.launch
 import androidx.compose.ui.text.font.FontWeight
@@ -554,6 +555,11 @@ fun SettingsScreen(
         // Autoplay: automatically append similar tracks when queue reaches the end.
         if (shown == SettingsPage.Playback && "listening" in openGroups) groupItem("autoplay", Group.LISTENING) {
             AutoplaySection(backdrop)
+        }
+
+        // What Comfort has learned, and the one control it needs: forgetting.
+        if (shown == SettingsPage.Playback && "listening" in openGroups) groupItem("music-intelligence", Group.LISTENING) {
+            MusicIntelligenceSection(backdrop)
         }
 
         // Spotify's DJ: offered and played with its voice, or kept out of sight.
@@ -1519,6 +1525,92 @@ private fun CanvasSection(backdrop: Backdrop) {
     }
 }
 
+/**
+ * What Comfort has learned about this listener.
+ *
+ * Two things, both optional: whether it should learn at all, and a context
+ * picked by hand for when the guess is wrong. The context chooser is not a
+ * questionnaire — nothing asks before a session, and "predict automatically"
+ * is the default — it is the way to overrule a wrong guess for an evening.
+ *
+ * The reset is the privacy answer as well as a control: the profile never
+ * leaves the phone, and this deletes it.
+ */
+@Composable
+private fun MusicIntelligenceSection(backdrop: Backdrop) {
+    val context = LocalContext.current
+    val store = remember(context) {
+        (context.applicationContext as dev.lelonio.square.SquareApplication).personalization
+    }
+    val summary by store.summary.collectAsStateWithLifecycle()
+    val resources = androidx.compose.ui.platform.LocalResources.current
+    var cleared by remember { mutableStateOf(false) }
+
+    Section(stringResource(R.string.music_intelligence)) {
+        DownloadSwitch(
+            label = stringResource(R.string.music_intelligence_learn),
+            icon = PhosphorIcons.Regular.Equalizer,
+            checked = summary.enabled,
+            backdrop = backdrop,
+            onChange = store::setEnabled,
+        )
+        RowDivider()
+        Text(
+            resources.getString(
+                R.string.music_intelligence_summary,
+                summary.tracks,
+                summary.artists,
+                summary.mood.label,
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = InkDim,
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+        )
+        RowDivider()
+        Text(
+            stringResource(R.string.music_intelligence_mood),
+            style = MaterialTheme.typography.labelMedium,
+            color = InkDim,
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+        )
+        ChoiceRow(
+            label = stringResource(R.string.music_intelligence_automatic),
+            selected = summary.chosen == null,
+        ) { store.setChosenMood(null) }
+        dev.lelonio.square.intelligence.Mood.entries.forEach { mood ->
+            RowDivider()
+            ChoiceRow(
+                label = mood.label,
+                selected = summary.chosen == mood,
+            ) { store.setChosenMood(mood) }
+        }
+        RowDivider()
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clickable {
+                    store.reset()
+                    cleared = true
+                }
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.music_intelligence_reset),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
+            )
+            if (cleared) {
+                Text(
+                    stringResource(R.string.music_intelligence_reset_done),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = InkDim,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun AutoplaySection(backdrop: Backdrop) {
     val context = LocalContext.current
@@ -1894,6 +1986,18 @@ private fun UpdateRow(onNeedsPermission: (Updater.State.Available) -> Unit) {
     val state by updater.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
 
+    // Play's own flow, when this install came from Play: the APK route stays
+    // as the fallback for every install that did not.
+    val activity = context as? android.app.Activity
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+            // A flexible update Play downloaded installs when the app is back
+            // in front; this is the moment it is.
+            dev.lelonio.square.update.PlayUpdates.completeFlexible(context)
+        }
+    }
+
     val status = when (val current = state) {
         is Updater.State.Idle -> null
         is Updater.State.Checking -> stringResource(R.string.update_checking)
@@ -1919,7 +2023,19 @@ private fun UpdateRow(onNeedsPermission: (Updater.State.Available) -> Unit) {
         Modifier
             .fillMaxWidth()
             .clickable(enabled = !busy) {
-                scope.launch { updater.checkAndInstall()?.let(onNeedsPermission) }
+                val host = activity
+                if (host == null) {
+                    scope.launch { updater.checkAndInstall()?.let(onNeedsPermission) }
+                    return@clickable
+                }
+                dev.lelonio.square.update.PlayUpdates.check(context) { info ->
+                    if (info != null && dev.lelonio.square.update.PlayUpdates.start(host, info)) {
+                        // Play's dialog has it now; nothing to do until it comes
+                        // back, which the launcher above waits for.
+                    } else {
+                        scope.launch { updater.checkAndInstall()?.let(onNeedsPermission) }
+                    }
+                }
             }
             .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

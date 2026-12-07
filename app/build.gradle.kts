@@ -230,6 +230,10 @@ dependencies {
     implementation(libs.media3.exoplayer.hls)
     implementation(libs.media3.ui)
 
+    // Play's in-app updates, for the builds Play installed; the APK updater
+    // still carries every other install. See PlayUpdates.
+    implementation(libs.play.app.update)
+
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.guava)
     implementation(libs.kotlinx.serialization.json)

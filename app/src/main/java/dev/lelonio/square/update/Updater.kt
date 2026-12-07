@@ -93,6 +93,20 @@ class Updater(context: Context) {
              * anyway.
              */
             val notes: String = "",
+            /** The release's own version code; 0 when the source did not say. */
+            val versionCode: Int = 0,
+            /**
+             * The published digest of the file, when the release manifest has
+             * one. Checked after the download and before the installer, so a
+             * tampered or half-written file is refused here rather than by
+             * Android with a dialog that explains nothing.
+             */
+            val sha256: String = "",
+            /**
+             * An update that may not be put off, because the installed build is
+             * below the release's minimum supported version.
+             */
+            val mandatory: Boolean = false,
         ) : State
         /** 0f..1f, or null while the server sends no length to measure against. */
         data class Downloading(val progress: Float?) : State
@@ -130,14 +144,22 @@ class Updater(context: Context) {
      */
     suspend fun check() {
         _state.value = State.Checking
-        val result = runCatching { withContext(Dispatchers.IO) { latestRelease() } }
-            .getOrElse {
-                android.util.Log.w(TAG, "check failed: $it")
-                _state.value = State.Failed(REASON_NETWORK)
-                return
+        val result = runCatching {
+            withContext(Dispatchers.IO) {
+                // The project's own version manifest first: it is the endpoint
+                // that carries a digest, a minimum supported version and a
+                // mandatory flag, none of which a GitHub release records. The
+                // releases API stays as the fallback for a phone that cannot
+                // reach the site, so an outage there never strands anyone.
+                runCatching { siteRelease() }.getOrNull() ?: latestRelease()
             }
+        }.getOrElse {
+            android.util.Log.w(TAG, "check failed: $it")
+            _state.value = State.Failed(REASON_NETWORK)
+            return
+        }
 
-        if (result == null || !isNewer(result.version, BuildConfig.VERSION_NAME)) {
+        if (result == null || !isNewerRelease(result)) {
             // Nothing to install, so whatever a previous attempt left behind is
             // dead weight: twenty megabytes in a cache nobody will look at
             // again.
@@ -145,9 +167,28 @@ class Updater(context: Context) {
             _state.value = State.UpToDate
             return
         }
-        _state.value =
-            State.Available(result.version, result.url, result.bytes, result.notes)
+        // Below the release's own floor is not a choice' worth offering: the
+        // sheet says so and does not take no for an answer.
+        val belowFloor = result.minimumVersionCode > 0 &&
+            BuildConfig.VERSION_CODE < result.minimumVersionCode
+        _state.value = State.Available(
+            version = result.version,
+            url = result.url,
+            bytes = result.bytes,
+            notes = result.notes,
+            versionCode = result.versionCode,
+            sha256 = result.sha256,
+            mandatory = result.mandatory || belowFloor,
+        )
     }
+
+    /** Whether [release] is newer than what is running, by code when there is one. */
+    private fun isNewerRelease(release: Release): Boolean =
+        if (release.versionCode > 0) {
+            release.versionCode > BuildConfig.VERSION_CODE
+        } else {
+            isNewer(release.version, BuildConfig.VERSION_NAME)
+        }
 
     /**
      * Checks, and installs whatever it finds, as one action.
@@ -178,7 +219,71 @@ class Updater(context: Context) {
         val url: String,
         val bytes: Long,
         val notes: String,
+        val versionCode: Int = 0,
+        val sha256: String = "",
+        val mandatory: Boolean = false,
+        val minimumVersionCode: Int = 0,
+        val releaseDate: String = "",
     )
+
+    /**
+     * The release as the project's version endpoint describes it.
+     *
+     * The schema is the one the site serves at `/api/update`: a version name and
+     * code, an optional minimum supported code, a download URL and digest, the
+     * notes, and whether it is mandatory. Deliberately read field by field with
+     * defaults rather than through a serializable model: an endpoint that gains
+     * a field should not stop an older app from updating, which is exactly the
+     * app that has to.
+     */
+    private fun siteRelease(): Release? {
+        val request = Request.Builder()
+            .url(MANIFEST_URL)
+            .header("Accept", "application/json")
+            .build()
+
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) return null
+            val body = json.parseToJsonElement(response.body?.string().orEmpty()) as? JsonObject
+                ?: return null
+            // A manifest for an app, not for something else: the same endpoint
+            // could be asked from anywhere, and the answer has to be about this
+            // package.
+            val packageId = body.string("packageId")
+            if (packageId != null && packageId != app.packageName) return null
+            val version = body.string("versionName") ?: return null
+            val url = body.string("downloadUrl") ?: return null
+            val compatibility = body["compatibility"] as? JsonObject
+            val minSdk = compatibility?.long("minSdk")
+            if (minSdk != null && Build.VERSION.SDK_INT < minSdk) return null
+            return Release(
+                version = version,
+                url = url,
+                bytes = body.long("sizeBytes") ?: 0L,
+                notes = body.string("releaseNotes").orEmpty().trim(),
+                versionCode = body.long("versionCode")?.toInt() ?: 0,
+                sha256 = body.string("sha256").orEmpty().lowercase(),
+                mandatory = body.boolean("mandatory") == true,
+                minimumVersionCode = body.long("minimumSupportedVersion")?.toInt() ?: 0,
+                releaseDate = body.string("releaseDate").orEmpty(),
+            )
+        }
+    }
+
+    private fun JsonObject.string(key: String): String? =
+        (this[key] as? kotlinx.serialization.json.JsonPrimitive)
+            ?.takeIf { it.isString }
+            ?.content
+
+    private fun JsonObject.long(key: String): Long? =
+        (this[key] as? kotlinx.serialization.json.JsonPrimitive)
+            ?.content
+            ?.toLongOrNull()
+
+    private fun JsonObject.boolean(key: String): Boolean? =
+        (this[key] as? kotlinx.serialization.json.JsonPrimitive)
+            ?.content
+            ?.toBooleanStrictOrNull()
 
     private fun latestRelease(): Release? {
         val request = Request.Builder()
@@ -257,9 +362,10 @@ class Updater(context: Context) {
         url: String,
         version: String,
         bytes: Long,
+        sha256: String = "",
         onProgress: (Float?) -> Unit,
     ) {
-        val update = State.Available(version, url, bytes)
+        val update = State.Available(version, url, bytes, sha256 = sha256)
         _state.value = State.Downloading(null)
         onProgress(null)
 
@@ -458,6 +564,16 @@ class Updater(context: Context) {
         if (!file.exists() || file.length() == 0L) return REASON_NETWORK
         if (update.bytes > 0 && file.length() != update.bytes) return REASON_NETWORK
 
+        // A digest is the one thing the signature cannot tell us: it says the
+        // file is the one that was signed, but the installer also refuses a
+        // different key anyway. When the release publishes one, though, it is
+        // the only check that notices a file which is corrupted in transit yet
+        // still parses as an APK.
+        if (update.sha256.isNotBlank()) {
+            val actual = runCatching { sha256(file) }.getOrNull() ?: return REASON_NETWORK
+            if (!actual.equals(update.sha256, ignoreCase = true)) return REASON_HASH
+        }
+
         val archive = runCatching {
             app.packageManager.getPackageArchiveInfo(file.absolutePath, signingFlags())
         }.getOrNull() ?: return REASON_PACKAGE
@@ -570,6 +686,15 @@ class Updater(context: Context) {
 
         const val REPO = "akhilpal312-debug/Music-"
 
+        /**
+         * Where this project publishes what the latest release is.
+         *
+         * A file on the project's own site rather than a service: it is one
+         * JSON document, it is on the same CDN as the APK it points at, and
+         * updating it is a deploy of the thing that already knows the version.
+         */
+        const val MANIFEST_URL = "https://comfort-akhilpal312-9636.vercel.app/api/update"
+
         /** Where the fetched APK waits until the app is in front to install it. */
         private const val UPDATE_APK = "update.apk"
 
@@ -607,8 +732,25 @@ class Updater(context: Context) {
         /** Signed with a key other than the one this copy was installed with. */
         const val REASON_SIGNATURE = "signature"
 
+        /** The file does not match the digest the release published. */
+        const val REASON_HASH = "hash"
+
         /** The installer itself refused, or nothing on the phone could open it. */
         const val REASON_INSTALL = "install"
+
+        /** The file's own digest, streamed so a 27 MB APK is never held twice. */
+        private fun sha256(file: File): String {
+            val digest = MessageDigest.getInstance("SHA-256")
+            file.inputStream().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    digest.update(buffer, 0, read)
+                }
+            }
+            return digest.digest().joinToString("") { "%02x".format(it) }
+        }
 
         /** The signing certificates of a package, installed or from an APK file. */
         private fun certificates(info: android.content.pm.PackageInfo): Set<String> {

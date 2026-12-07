@@ -191,6 +191,16 @@ class SquareApplication : Application(), ImageLoaderFactory {
     val recentStore: RecentStore by lazy { RecentStore(this) }
     val listeningStore by lazy { dev.lelonio.square.data.ListeningStore(this) }
 
+    /**
+     * What this listener likes, learned from what they play and skip.
+     *
+     * One instance, because it owns the profile file: two would each write
+     * to it from their own copy and the last save would win. See [Personalization].
+     */
+    val personalization: dev.lelonio.square.intelligence.Personalization by lazy {
+        dev.lelonio.square.intelligence.Personalization(this)
+    }
+
     /** Songs found by searching and then played; see [SearchHistoryStore]. */
     val searchHistory: dev.lelonio.square.data.SearchHistoryStore by lazy {
         dev.lelonio.square.data.SearchHistoryStore(this)

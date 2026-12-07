@@ -291,6 +291,8 @@
     <string name="update_failed_signature">That file is signed with a different key, so Android will not install it over this app.</string>
     <string name="update_failed_wrong_file">That download was not the release it should have been.</string>
     <string name="update_failed_install">Android refused the install. Try again, or install the APK from the releases page.</string>
+    <string name="update_failed_hash">That download did not match the file published for this release, so it was not installed.</string>
+    <string name="update_required">This update is required. Comfort will not run properly on the version installed.</string>
     <string name="update_needs_permission_long">Allow Comfort to install apps, then press Update again.</string>
     <string name="star_title">Star Comfort on GitHub</string>
     <string name="star_body">Comfort is free, has no ads, and lives in one repository instead of a store. A star there is what helps the next person find it — it takes a second, and it is the only thing the app asks for.</string>
@@ -741,4 +743,13 @@
     <string name="lyrics_folder_choose">Choose your music folder</string>
     <string name="lyrics_folder_forget">Forget the folder</string>
     <string name="lyrics_folder_note">Comfort shows an .lrc file with the same name as the song beside it, like song.mp3 and song.lrc. From Android 13 it needs to be shown the folder your music is in. Lyrics written into the song’s tags are read without it.</string>
+
+    <!-- What Comfort learns from listening; see Personalization. -->
+    <string name="music_intelligence">Music intelligence</string>
+    <string name="music_intelligence_learn">Learn from what I play</string>
+    <string name="music_intelligence_summary">%1$d songs and %2$d artists learned · usually %3$s</string>
+    <string name="music_intelligence_mood">Listening context</string>
+    <string name="music_intelligence_automatic">Predict automatically</string>
+    <string name="music_intelligence_reset">Reset personalization</string>
+    <string name="music_intelligence_reset_done">Cleared</string>
 </resources>

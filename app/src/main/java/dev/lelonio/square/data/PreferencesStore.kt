@@ -498,6 +498,12 @@ class PreferencesStore(context: Context) {
             url = url,
             bytes = prefs.getLong(KEY_KNOWN_UPDATE_BYTES, 0L),
             notes = prefs.getString(KEY_KNOWN_UPDATE_NOTES, null).orEmpty(),
+            // The digest and the required flag have to outlive the process
+            // like the rest of the release does: a check made before a restart
+            // and installed after it must still verify the file.
+            versionCode = prefs.getInt(KEY_KNOWN_UPDATE_CODE, 0),
+            sha256 = prefs.getString(KEY_KNOWN_UPDATE_SHA256, null).orEmpty(),
+            mandatory = prefs.getBoolean(KEY_KNOWN_UPDATE_MANDATORY, false),
         )
     }
 
@@ -507,6 +513,9 @@ class PreferencesStore(context: Context) {
             .putString(KEY_KNOWN_UPDATE_URL, update.url)
             .putLong(KEY_KNOWN_UPDATE_BYTES, update.bytes)
             .putString(KEY_KNOWN_UPDATE_NOTES, update.notes)
+            .putInt(KEY_KNOWN_UPDATE_CODE, update.versionCode)
+            .putString(KEY_KNOWN_UPDATE_SHA256, update.sha256)
+            .putBoolean(KEY_KNOWN_UPDATE_MANDATORY, update.mandatory)
             .apply()
     }
 
@@ -516,6 +525,9 @@ class PreferencesStore(context: Context) {
             .remove(KEY_KNOWN_UPDATE_URL)
             .remove(KEY_KNOWN_UPDATE_BYTES)
             .remove(KEY_KNOWN_UPDATE_NOTES)
+            .remove(KEY_KNOWN_UPDATE_CODE)
+            .remove(KEY_KNOWN_UPDATE_SHA256)
+            .remove(KEY_KNOWN_UPDATE_MANDATORY)
             .apply()
     }
 
@@ -567,6 +579,9 @@ class PreferencesStore(context: Context) {
         const val KEY_KNOWN_UPDATE_URL = "known_update_url"
         const val KEY_KNOWN_UPDATE_BYTES = "known_update_bytes"
         const val KEY_KNOWN_UPDATE_NOTES = "known_update_notes"
+        const val KEY_KNOWN_UPDATE_CODE = "known_update_code"
+        const val KEY_KNOWN_UPDATE_SHA256 = "known_update_sha256"
+        const val KEY_KNOWN_UPDATE_MANDATORY = "known_update_mandatory"
         const val KEY_USER_COUNTRY = "user_country"
     }
 }
@@ -591,4 +606,7 @@ data class KnownUpdate(
     val url: String,
     val bytes: Long,
     val notes: String,
+    val versionCode: Int = 0,
+    val sha256: String = "",
+    val mandatory: Boolean = false,
 )

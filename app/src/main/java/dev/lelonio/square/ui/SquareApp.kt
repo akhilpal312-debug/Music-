@@ -4524,7 +4524,15 @@ private fun UpdatePrompt(
                 // nothing to offer it from.
                 when (val checked = updater.state.value) {
                     is Updater.State.Available -> prefs.setKnownUpdate(
-                        KnownUpdate(checked.version, checked.url, checked.bytes, checked.notes),
+                        KnownUpdate(
+                            checked.version,
+                            checked.url,
+                            checked.bytes,
+                            checked.notes,
+                            checked.versionCode,
+                            checked.sha256,
+                            checked.mandatory,
+                        ),
                     )
                     Updater.State.UpToDate -> prefs.clearKnownUpdate()
                     else -> Unit
@@ -4537,7 +4545,17 @@ private fun UpdatePrompt(
             val found = updater.state.value as? Updater.State.Available
                 ?: prefs.knownUpdate()
                     ?.takeIf { Updater.isNewer(it.version, BuildConfig.VERSION_NAME) }
-                    ?.let { Updater.State.Available(it.version, it.url, it.bytes, it.notes) }
+                    ?.let {
+                        Updater.State.Available(
+                            it.version,
+                            it.url,
+                            it.bytes,
+                            it.notes,
+                            it.versionCode,
+                            it.sha256,
+                            it.mandatory,
+                        )
+                    }
                 ?: return@repeatOnLifecycle
             // Put on screen as soon as it is found, and shown again at the next
             // opening if it was put away uninstalled.
@@ -4596,7 +4614,16 @@ private fun UpdatePrompt(
     UpdateSheet(
         version = available.version,
         size = available.bytes.takeIf { it > 0 }?.let { "%.1f MB".format(it / 1_000_000.0) },
-        notes = available.notes,
+        // A release below whose floor this build sits is not a suggestion, and
+        // the sheet says so in its first line rather than only in a disabled
+        // button nobody explains.
+        notes = if (available.mandatory) {
+            listOf(stringResource(R.string.update_required), available.notes)
+                .filter { it.isNotBlank() }
+                .joinToString("\n\n")
+        } else {
+            available.notes
+        },
         progress = (state as? Updater.State.Downloading)?.progress,
         downloading = downloading,
         // Why the last try did not end in an installed app, in words rather
@@ -4605,6 +4632,7 @@ private fun UpdatePrompt(
             when (reason) {
                 Updater.REASON_PERMISSION -> stringResource(R.string.update_needs_permission_long)
                 Updater.REASON_SIGNATURE -> stringResource(R.string.update_failed_signature)
+                Updater.REASON_HASH -> stringResource(R.string.update_failed_hash)
                 Updater.REASON_PACKAGE,
                 Updater.REASON_VERSION,
                 -> stringResource(R.string.update_failed_wrong_file)
@@ -4626,7 +4654,11 @@ private fun UpdatePrompt(
             // so putting it away is not the same as refusing the release for
             // ever: it is back at the next launch, with the download already
             // done and only the confirmation left.
-            dismissed = true
+            //
+            // Except for a required one: below the release's minimum supported
+            // version the sheet stays, because putting it away would leave the
+            // app on a build the release says it cannot be on.
+            if (!available.mandatory) dismissed = true
         },
         backdrop = backdrop,
         // Gone once the system installer has it: what happens next is Android's
