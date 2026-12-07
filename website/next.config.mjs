@@ -11,7 +11,7 @@ const nextConfig = {
         headers: [
           {
             key: "Content-Disposition",
-            value: 'attachment; filename="Comfort-v0.0.11.apk"',
+            value: 'attachment; filename="Comfort-v0.0.12.apk"',
           },
           { key: "Content-Type", value: "application/vnd.android.package-archive" },
         ],

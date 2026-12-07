@@ -42,16 +42,16 @@ existing installs permanently.
   "app": "Comfort",
   "developer": "Akhil",
   "packageId": "dev.lelonio.square",
-  "versionName": "0.0.11",
-  "versionCode": 80,
+  "versionName": "0.0.12",
+  "versionCode": 81,
   "minimumSupportedVersion": 70,
   "mandatory": false,
-  "releaseNotes": "Comfort 0.0.11 — the current release.",
-  "downloadUrl": "https://comfort-akhilpal312-9636.vercel.app/downloads/Comfort-v0.0.11.apk",
-  "sizeBytes": 27323451,
-  "sha256": "b2ddeb145e968151688b80c9564f83029cd5202e9de5ffd3dde7ec11263509f1",
-  "releaseDate": "2026-11-23",
-  "releaseDateLabel": "23 November 2026",
+  "releaseNotes": "Comfort 0.0.12 — the current release.",
+  "downloadUrl": "https://comfort-akhilpal312-9636.vercel.app/downloads/Comfort-v0.0.12.apk",
+  "sizeBytes": 27371813,
+  "sha256": "e6ced753cf138b00a935aa20bf8abc6dccdba32ae0fe3199689a6dfd578931de",
+  "releaseDate": "2026-12-07",
+  "releaseDateLabel": "7 December 2026",
   "aab": null,
   "compatibility": {
     "minSdk": 26,
@@ -88,8 +88,8 @@ What the app does with it (`Updater.check`):
 1. Bump both numbers in `app/build.gradle.kts`:
 
    ```kotlin
-   versionCode = 81
-   versionName = "0.0.12"
+   versionCode = 82
+   versionName = "0.0.13"
    ```
 
 2. Build signed artefacts:

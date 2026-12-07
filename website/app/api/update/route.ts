@@ -36,7 +36,7 @@ export function GET() {
       downloadUrl: `${site.url}${apk.path}`,
       sizeBytes: apk.sizeBytes,
       sha256: apk.sha256,
-      releaseDate: "2026-11-23",
+      releaseDate: "2026-12-07",
       releaseDateLabel: apk.releaseDate,
       /**
        * Google Play builds are delivered by Play itself, through the in-app
