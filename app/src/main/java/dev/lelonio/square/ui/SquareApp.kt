@@ -830,6 +830,9 @@ fun SquareApp(
     // Asked for again from the settings, after it has already been finished.
     var showTutorial by remember { mutableStateOf(false) }
 
+    // The sign-in walkthrough, from the settings; see SignInTutorialScreen.
+    var showSignInTutorial by remember { mutableStateOf(false) }
+
     /** The Google sign-in web view, opened from the settings. */
     var showYouTubeLogin by remember { mutableStateOf(false) }
 
@@ -2124,6 +2127,7 @@ fun SquareApp(
                                 onDisconnectWebApi = viewModel::disconnectWebApi,
                                 onLogOut = viewModel::logOut,
                                 onShowTutorial = { showTutorial = true },
+                                onShowSignInTutorial = { showSignInTutorial = true },
                                 language = language,
                                 onLanguage = setLanguage,
                                 onBack = { navController.popBackStack() },
@@ -4165,6 +4169,20 @@ fun SquareApp(
                                 // and it was read as the signed-out account.
                                 viewModel.refresh()
                             },
+                        )
+                    }
+                }
+
+                // Over the settings it was opened from, and over the bars: it
+                // is a page about the account, not another page of the app.
+                if (showSignInTutorial) {
+                    androidx.compose.foundation.layout.Box(
+                        Modifier
+                            .fillMaxSize()
+                            .background(dev.lelonio.square.ui.theme.pageGround()),
+                    ) {
+                        dev.lelonio.square.ui.onboarding.SignInTutorialScreen(
+                            onDone = { showSignInTutorial = false },
                         )
                     }
                 }

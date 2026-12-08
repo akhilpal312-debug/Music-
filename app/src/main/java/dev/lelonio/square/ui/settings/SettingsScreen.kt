@@ -153,6 +153,8 @@ fun SettingsScreen(
     onDisconnectWebApi: () -> Unit,
     onLogOut: () -> Unit,
     onShowTutorial: () -> Unit,
+    /** Opens the sign-in walkthrough; see SignInTutorialScreen. */
+    onShowSignInTutorial: () -> Unit = {},
     /** The chosen language tag, empty for the phone's own. */
     language: String,
     onLanguage: (String) -> Unit,
@@ -383,6 +385,16 @@ fun SettingsScreen(
             }
             Section(null) {
                 InfoRow(stringResource(R.string.connect_device), deviceName, icon = PhosphorIcons.Regular.DeviceMobile)
+            }
+        }
+
+        // How to sign in, on both sources: Google's page is what most people
+        // are being asked about, and it is not Spotify's setup.
+        if (shown == SettingsPage.Account) item("sign-in-guide") {
+            Section(stringResource(R.string.guide)) {
+                ActionRow(stringResource(R.string.how_to_sign_in), destructive = false) {
+                    onShowSignInTutorial()
+                }
             }
         }
 

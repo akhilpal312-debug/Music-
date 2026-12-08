@@ -1,3 +1,23 @@
+## What's new in 1.2.0
+
+- **A fifth widget, Comfort Immersive at four by four.** The largest of the
+  five: the cover takes the room the other widgets spend on chrome, the song
+  sits under it, and the whole control row — shuffle, previous, play, next,
+  repeat — is under that with the line the song has reached and the time either
+  side. Drawn the same way as the other four, from the same glass and the same
+  session, so every button still goes to the player.
+- **A sign-in tutorial, in the settings.** Settings → Account → How to sign in
+  walks through the seven steps of signing in to Google: which button, which
+  screen, what Comfort can and cannot see, and what to check afterwards. It
+  plays, pauses, seeks, replays, can be watched with or without captions, can
+  be skipped, and the same seven steps are written out under it for anyone who
+  would rather read them.
+- **It shows no real account.** The walkthrough is drawn rather than filmed:
+  the reference recording showed a real device, a real city, a real account and
+  the digits of a live verification code, so none of it is used. The address in
+  the tutorial is `you@example.com`, no password is ever typed, and Comfort
+  states plainly that it never asks for a password or a verification code.
+
 ## What's new in 1.1.0
 
 - **Four widgets, one for each size of home screen.** Comfort Mini, a capsule
