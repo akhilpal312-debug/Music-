@@ -25,10 +25,11 @@
 </p>
 
 | Player | Lyrics | Effects |
-| :---: | :---: | :---: |
-| ![The player](docs/screenshots/player-2.png) | ![Synced lyrics](docs/screenshots/lyrics-2.png) | ![The effects panel](docs/screenshots/effects-2.png) |
-| **Artist** | **Album** | **Glass settings** |
-| ![An artist's page](docs/screenshots/artist-2.png) | ![An album](docs/screenshots/album-2.png) | ![The glass settings](docs/screenshots/glass-3.png) |
+| :---<img width="720" height="1600" alt="Screenshot_20261208_123241_Comfort" src="https://github.com/user-attachments/assets/1973ca89-398a-4451-89bf-19027baef5a9" />
+<img width="841" height="1870" alt="file_0000000057088211b9dba05d96ac49c0" src="https://github.com/user-attachments/assets/a9e73a56-cf25-4152-9ecd-2c50dee99cef" />
+<img width="842" height="1869" alt="file_00000000c9348211a3cafcc58987ffed" src="https://github.com/user-attachments/assets/27a42472-6131-41ea-84fd-915d49bd0485" />
+<img width="841" height="1870" alt="file_00000000989c821199f0846fd8502b3c" src="https://github.com/user-attachments/assets/892308f3-a789-4ced-889c-79e7adc62cfc" />
+<img width="841" height="1870" alt="file_0000000024c082119092977c1d889625" src="https://github.com/user-attachments/assets/601ec5b1-8166-4bac-afb9-64a30550140d" />
 
 ## Features
 
