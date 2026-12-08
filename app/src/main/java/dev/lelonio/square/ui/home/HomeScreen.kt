@@ -770,6 +770,35 @@ private fun Header(
                             transformOrigin = TransformOrigin(0f, 0.5f)
                         },
                 )
+                // Who the page is for, by the hour.
+                //
+                // It was written and never drawn — [greeting] had no caller
+                // until now — and the header kept saying only which service
+                // this is. Decoration, so it goes with the rest of it when the
+                // header collapses: height and alpha together, or the bar would
+                // be left with a blank line under the name.
+                Text(
+                    listOfNotNull(
+                        stringResource(greeting()),
+                        name.takeIf { it.isNotBlank() }?.substringBefore(' '),
+                    ).joinToString(", "),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = InkDim,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .padding(top = 2.dp)
+                        .layout { measurable, constraints ->
+                            val placeable = measurable.measure(constraints)
+                            val height = ((1f - collapse()) * placeable.height).toInt()
+                            layout(placeable.width, height) { placeable.place(0, 0) }
+                        }
+                        .graphicsLayer {
+                            clip = true
+                            alpha = (1f - collapse() * 1.6f).coerceIn(0f, 1f)
+                            transformOrigin = TransformOrigin(0f, 0f)
+                        },
+                )
             }
 
             // Falls back to the generated cover keyed on the name, which is what

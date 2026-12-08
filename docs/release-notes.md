@@ -1,3 +1,11 @@
+## What's new in 1.2.1
+
+- **The home page greets you again.** "Good morning, Akhil" — or afternoon,
+  or evening, by the phone's clock — now sits under the Comfort name, and
+  folds away with the rest of the header as the list scrolls. It had been
+  written and never drawn, so the header was saying which service this is and
+  nothing about who it was for.
+
 ## What's new in 1.2.0
 
 - **A fifth widget, Comfort Immersive at four by four.** The largest of the
