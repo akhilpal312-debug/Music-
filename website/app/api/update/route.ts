@@ -30,13 +30,13 @@ export function GET() {
        * The oldest build still worth supporting. An install below this is
        * offered the update as mandatory rather than optional.
        */
-      minimumSupportedVersion: 70,
+      minimumSupportedVersion: 1,
       mandatory: false,
-      releaseNotes: `${site.name} ${apk.versionName} — the current release.`,
+      releaseNotes: `${site.name} ${apk.versionName} — the first release under the app's own package, ${apk.packageId}.`,
       downloadUrl: `${site.url}${apk.path}`,
       sizeBytes: apk.sizeBytes,
       sha256: apk.sha256,
-      releaseDate: "2026-12-07",
+      releaseDate: "2026-12-08",
       releaseDateLabel: apk.releaseDate,
       /**
        * Google Play builds are delivered by Play itself, through the in-app
