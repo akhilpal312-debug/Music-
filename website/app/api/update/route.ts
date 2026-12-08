@@ -32,7 +32,7 @@ export function GET() {
        */
       minimumSupportedVersion: 1,
       mandatory: false,
-      releaseNotes: `${site.name} ${apk.versionName} — four home-screen widgets: Mini, Classic, Wide and Vinyl, with the song, its controls and the line it has reached.`,
+      releaseNotes: `${site.name} ${apk.versionName} — five home-screen widgets: Mini, Classic, Wide, Immersive and Vinyl, with the song, its controls and the line it has reached; and a sign-in tutorial in the settings that walks through Google's own screens without showing a real account.`,
       downloadUrl: `${site.url}${apk.path}`,
       sizeBytes: apk.sizeBytes,
       sha256: apk.sha256,
