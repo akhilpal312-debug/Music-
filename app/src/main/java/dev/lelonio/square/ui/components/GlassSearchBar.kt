@@ -70,7 +70,7 @@ import com.adamglin.phosphoricons.Regular
 import com.adamglin.phosphoricons.fill.XCircle
 import com.adamglin.phosphoricons.regular.MagnifyingGlass
 import com.adamglin.phosphoricons.regular.X
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.ui.glass.LiquidButton
 import dev.lelonio.square.ui.glass.LocalAppBackdrop
 import dev.lelonio.square.ui.glass.LocalGlassEffectConfig

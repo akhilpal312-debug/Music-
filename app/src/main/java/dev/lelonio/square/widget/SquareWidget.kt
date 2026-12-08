@@ -18,7 +18,7 @@ import coil.imageLoader
 import coil.request.ImageRequest
 import coil.request.SuccessResult
 import com.google.common.util.concurrent.MoreExecutors
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.SquareApplication
 import dev.lelonio.square.playback.ACTION_OPEN_PLAYER
 import dev.lelonio.square.playback.PlaybackService

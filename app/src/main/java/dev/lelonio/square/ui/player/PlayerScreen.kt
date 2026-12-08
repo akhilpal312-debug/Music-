@@ -114,7 +114,7 @@ import dev.lelonio.square.ui.glass.liquidGlass
 import dev.lelonio.square.ui.glass.backdrop.backdrops.layerBackdrop
 import dev.lelonio.square.ui.glass.backdrop.backdrops.rememberCombinedBackdrop
 import dev.lelonio.square.ui.glass.backdrop.backdrops.rememberLayerBackdrop
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.data.DownloadState
 import dev.lelonio.square.ui.MainViewModel
 import dev.lelonio.square.ui.components.Artwork

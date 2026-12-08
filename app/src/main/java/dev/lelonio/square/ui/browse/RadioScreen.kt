@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.adamglin.PhosphorIcons
 import com.adamglin.phosphoricons.Fill
 import com.adamglin.phosphoricons.fill.Broadcast
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.data.CatalogTrack
 import dev.lelonio.square.ui.components.Artwork
 import dev.lelonio.square.ui.glass.pressable

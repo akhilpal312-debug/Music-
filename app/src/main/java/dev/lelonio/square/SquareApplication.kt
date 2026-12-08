@@ -20,6 +20,7 @@ import dev.lelonio.square.data.SpotifyApi
 import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
+import dev.Akhil.comfort.BuildConfig
 
 /**
  * Manual dependency container.

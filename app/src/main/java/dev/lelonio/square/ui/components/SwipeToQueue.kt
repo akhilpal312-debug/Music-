@@ -1,6 +1,6 @@
 package dev.lelonio.square.ui.components
 
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween

@@ -53,7 +53,7 @@ import com.adamglin.phosphoricons.regular.Plus
 import com.adamglin.phosphoricons.regular.SpeakerHifi
 import com.adamglin.phosphoricons.regular.Usb
 import com.adamglin.phosphoricons.regular.X
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.playback.AudioRoute
 import dev.lelonio.square.playback.BuiltInEqPresets
 import dev.lelonio.square.playback.Equalizer

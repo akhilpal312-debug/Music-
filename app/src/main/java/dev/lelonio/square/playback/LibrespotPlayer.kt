@@ -1611,9 +1611,9 @@ class LibrespotPlayer(
             appContext,
             appContext.getString(
                 if (account) {
-                    dev.lelonio.square.R.string.playback_refused_account
+                    dev.Akhil.comfort.R.string.playback_refused_account
                 } else {
-                    dev.lelonio.square.R.string.playback_refused
+                    dev.Akhil.comfort.R.string.playback_refused
                 },
             ),
             android.widget.Toast.LENGTH_LONG,

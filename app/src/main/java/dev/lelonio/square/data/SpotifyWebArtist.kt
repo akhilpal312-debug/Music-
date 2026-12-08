@@ -2,7 +2,7 @@ package dev.lelonio.square.data
 
 import android.content.res.Resources
 import android.util.Base64
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.ui.MainViewModel.ArtistPage
 import dev.lelonio.square.ui.MainViewModel.ArtistRelease
 import kotlinx.coroutines.Dispatchers

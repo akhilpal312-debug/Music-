@@ -110,8 +110,8 @@ import dev.lelonio.square.ui.glass.backdrop.backdrops.layerBackdrop
 import dev.lelonio.square.ui.glass.backdrop.backdrops.rememberLayerBackdrop
 import dev.lelonio.square.ui.glass.backdrop.backdrops.rememberCombinedBackdrop
 import dev.lelonio.square.ui.glass.backdrop.drawBackdrop
-import dev.lelonio.square.R
-import dev.lelonio.square.BuildConfig
+import dev.Akhil.comfort.R
+import dev.Akhil.comfort.BuildConfig
 import dev.lelonio.square.data.KnownUpdate
 import dev.lelonio.square.data.CanvasClip
 import dev.lelonio.square.data.Catalog

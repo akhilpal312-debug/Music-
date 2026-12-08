@@ -4,7 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
 import androidx.annotation.StringRes
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.ui.glass.GlassEffectConfig
 import dev.lelonio.square.ui.glass.GlassStyle
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -18,7 +18,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 
 /**
  * The track's Canvas: a few seconds of video, looping behind the player.

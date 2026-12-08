@@ -15,8 +15,8 @@ confirmation is the last step of both.
 
 | | |
 | --- | --- |
-| Application ID | `dev.lelonio.square` |
-| Namespace | `dev.lelonio.square` |
+| Application ID | `com.akhil.comfort` |
+| Namespace | `dev.Akhil.comfort` |
 | Display name | Comfort |
 | Developer | Akhil Pal |
 | Signing | `comfort-release.jks` via `keystore.properties` |
@@ -41,9 +41,9 @@ existing installs permanently.
 {
   "app": "Comfort",
   "developer": "Akhil",
-  "packageId": "dev.lelonio.square",
-  "versionName": "0.0.12",
-  "versionCode": 81,
+  "packageId": "com.akhil.comfort",
+  "versionName": "1.0.0",
+  "versionCode": 1,
   "minimumSupportedVersion": 70,
   "mandatory": false,
   "releaseNotes": "Comfort 0.0.12 — the current release.",
@@ -56,7 +56,7 @@ existing installs permanently.
   "compatibility": {
     "minSdk": 26,
     "targetSdk": 35,
-    "packageId": "dev.lelonio.square",
+    "packageId": "com.akhil.comfort",
     "architectures": "arm64-v8a · armeabi-v7a",
     "abis": ["arm64-v8a", "armeabi-v7a"]
   }

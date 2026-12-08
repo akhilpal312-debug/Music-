@@ -35,7 +35,7 @@ import com.adamglin.phosphoricons.bold.DotsThree
 import com.adamglin.phosphoricons.fill.CheckCircle
 import com.adamglin.phosphoricons.fill.Pause
 import com.adamglin.phosphoricons.fill.Play
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.data.CatalogTrack
 import dev.lelonio.square.ui.components.Artwork
 import dev.lelonio.square.ui.glass.pressable

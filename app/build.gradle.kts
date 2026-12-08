@@ -41,17 +41,17 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "dev.lelonio.square"
+    namespace = "dev.Akhil.comfort"
     compileSdk = 37
     ndkVersion = ndkVersionForCargo
 
     defaultConfig {
-        applicationId = "dev.lelonio.square"
+        applicationId = "com.akhil.comfort"
         // cpal's Android host is AAudio, which the ndk crate gates at API 26.
         minSdk = 26
         targetSdk = 35
-        versionCode = 81
-        versionName = "0.0.12"
+        versionCode = 1
+        versionName = "1.0.0"
         buildConfigField("boolean", "VERBOSE_LOG", "false")
         buildConfigField("boolean", "GLASS_FLAGS", "false")
 

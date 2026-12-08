@@ -32,7 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adamglin.PhosphorIcons
 import com.adamglin.phosphoricons.Regular
 import com.adamglin.phosphoricons.regular.CloudSlash
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.playback.OfflineMode
 import dev.lelonio.square.ui.glass.pressable
 

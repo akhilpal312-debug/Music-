@@ -11,7 +11,7 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.SquareApplication
 import dev.lelonio.square.playback.PlaybackService
 import kotlinx.coroutines.CoroutineScope

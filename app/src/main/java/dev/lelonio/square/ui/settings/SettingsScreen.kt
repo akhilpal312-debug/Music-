@@ -67,7 +67,7 @@ import com.adamglin.phosphoricons.regular.GearSix
 import com.adamglin.phosphoricons.regular.Palette
 import com.adamglin.phosphoricons.regular.Translate
 import dev.lelonio.square.ui.glass.backdrop.Backdrop
-import dev.lelonio.square.BuildConfig
+import dev.Akhil.comfort.BuildConfig
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.heightIn
 import com.adamglin.phosphoricons.regular.UserCircle
@@ -113,7 +113,7 @@ import com.adamglin.phosphoricons.regular.Trash
 import com.adamglin.phosphoricons.regular.ChatsCircle
 import com.adamglin.phosphoricons.regular.InstagramLogo
 import com.adamglin.phosphoricons.regular.Bug
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.data.AppLanguages
 import dev.lelonio.square.backend.BackendId
 import dev.lelonio.square.data.CrossfadeSteps

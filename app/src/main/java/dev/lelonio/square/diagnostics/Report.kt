@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.content.FileProvider
-import dev.lelonio.square.BuildConfig
+import dev.Akhil.comfort.BuildConfig
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date

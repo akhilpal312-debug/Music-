@@ -5,7 +5,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 
 /** The weights the app sets; anything else is interpolated between them. */
 private val WEIGHTS = listOf(300, 400, 500, 600, 700, 800, 900)

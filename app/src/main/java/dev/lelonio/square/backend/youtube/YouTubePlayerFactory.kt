@@ -87,9 +87,9 @@ object YouTubePlayerFactory {
                         val causes = generateSequence<Throwable>(error) { it.cause }.toList()
                         val message = when {
                             causes.any { it is SignedInStreams.SignInRequired } ->
-                                dev.lelonio.square.R.string.youtube_sign_in_required
+                                dev.Akhil.comfort.R.string.youtube_sign_in_required
                             causes.any { it is SignedInStreams.Refused } ->
-                                dev.lelonio.square.R.string.youtube_signed_in_unplayable
+                                dev.Akhil.comfort.R.string.youtube_signed_in_unplayable
                             else -> {
                                 recover(exo, error)
                                 return

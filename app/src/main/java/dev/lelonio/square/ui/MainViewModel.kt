@@ -12,7 +12,7 @@ import dev.lelonio.square.backend.BackendId
 import dev.lelonio.square.backend.HomeChip
 import dev.lelonio.square.backend.HomeRow
 import dev.lelonio.square.backend.SearchLabels
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.data.Catalog
 import dev.lelonio.square.data.SpotifyApi
 import dev.lelonio.square.data.DownloadState
@@ -3945,10 +3945,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             android.widget.Toast.makeText(
                 app,
                 app.getString(
-                    dev.lelonio.square.R.string.download_waiting_wifi_hint,
-                    app.getString(dev.lelonio.square.R.string.settings),
-                    app.getString(dev.lelonio.square.R.string.page_downloads),
-                    app.getString(dev.lelonio.square.R.string.download_wifi_only),
+                    dev.Akhil.comfort.R.string.download_waiting_wifi_hint,
+                    app.getString(dev.Akhil.comfort.R.string.settings),
+                    app.getString(dev.Akhil.comfort.R.string.page_downloads),
+                    app.getString(dev.Akhil.comfort.R.string.download_wifi_only),
                 ),
                 android.widget.Toast.LENGTH_LONG,
             ).show()

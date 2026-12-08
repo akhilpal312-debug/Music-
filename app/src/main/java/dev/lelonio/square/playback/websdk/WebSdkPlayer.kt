@@ -44,7 +44,7 @@ class WebSdkPlayer(private val context: Context, looper: Looper) : SimpleBasePla
                 wantPlay = false
                 if (error == null) {
                     engine.command("pause")
-                    error = PlaybackException(context.getString(dev.lelonio.square.R.string.web_sdk_play_error),
+                    error = PlaybackException(context.getString(dev.Akhil.comfort.R.string.web_sdk_play_error),
                         null, PlaybackException.ERROR_CODE_REMOTE_ERROR)
                     if (next.error in setOf("authentication_error", "account_error")) WebSdkRecovery.requestSetup()
                 }

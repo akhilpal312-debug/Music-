@@ -1,7 +1,7 @@
 package dev.lelonio.square.playback
 
 import android.content.Context
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

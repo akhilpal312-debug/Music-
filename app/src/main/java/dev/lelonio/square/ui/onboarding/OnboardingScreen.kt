@@ -42,7 +42,7 @@ import com.adamglin.PhosphorIcons
 import com.adamglin.phosphoricons.Regular
 import com.adamglin.phosphoricons.regular.ArrowLeft
 import com.adamglin.phosphoricons.regular.ArrowUpRight
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.data.AppLanguages
 import dev.lelonio.square.ui.MainViewModel
 import dev.lelonio.square.ui.components.AppGlyph
@@ -370,7 +370,7 @@ internal fun openOrCopy(
     clipboard.setText(androidx.compose.ui.text.AnnotatedString(url))
     android.widget.Toast.makeText(
         context,
-        context.getString(dev.lelonio.square.R.string.link_copied_open_browser),
+        context.getString(dev.Akhil.comfort.R.string.link_copied_open_browser),
         android.widget.Toast.LENGTH_LONG,
     ).show()
 }

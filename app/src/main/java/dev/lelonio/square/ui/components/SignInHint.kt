@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.adamglin.PhosphorIcons
 import com.adamglin.phosphoricons.Fill
 import com.adamglin.phosphoricons.fill.YoutubeLogo
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.ui.glass.pressable
 import dev.lelonio.square.ui.theme.Ink
 import dev.lelonio.square.ui.theme.lightPage

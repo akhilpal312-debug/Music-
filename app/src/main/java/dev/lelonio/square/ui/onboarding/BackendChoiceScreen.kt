@@ -33,7 +33,7 @@ import com.adamglin.phosphoricons.Regular
 import com.adamglin.phosphoricons.fill.SpotifyLogo
 import com.adamglin.phosphoricons.fill.YoutubeLogo
 import com.adamglin.phosphoricons.regular.CaretRight
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.backend.BackendId
 import dev.lelonio.square.ui.components.AppGlyph
 import dev.lelonio.square.ui.components.ComfortWordmark

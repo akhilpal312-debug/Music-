@@ -9,7 +9,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 
 /**
  * Keeps the app awake while the listener signs in to Spotify in the browser.

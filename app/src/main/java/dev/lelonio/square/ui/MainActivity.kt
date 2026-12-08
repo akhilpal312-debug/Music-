@@ -157,13 +157,13 @@ class MainActivity : ComponentActivity() {
             android.graphics.drawable.Icon.createWithResource(
                 this,
                 if (playing) {
-                    dev.lelonio.square.R.drawable.ic_pip_pause
+                    dev.Akhil.comfort.R.drawable.ic_pip_pause
                 } else {
-                    dev.lelonio.square.R.drawable.ic_pip_play
+                    dev.Akhil.comfort.R.drawable.ic_pip_play
                 },
             ),
-            getString(if (playing) dev.lelonio.square.R.string.pause else dev.lelonio.square.R.string.play),
-            getString(if (playing) dev.lelonio.square.R.string.pause else dev.lelonio.square.R.string.play),
+            getString(if (playing) dev.Akhil.comfort.R.string.pause else dev.Akhil.comfort.R.string.play),
+            getString(if (playing) dev.Akhil.comfort.R.string.pause else dev.Akhil.comfort.R.string.play),
             android.app.PendingIntent.getBroadcast(
                 this,
                 1,
@@ -174,9 +174,9 @@ class MainActivity : ComponentActivity() {
         )
 
         val listen = android.app.RemoteAction(
-            android.graphics.drawable.Icon.createWithResource(this, dev.lelonio.square.R.drawable.ic_headphones),
-            getString(dev.lelonio.square.R.string.pip_listen),
-            getString(dev.lelonio.square.R.string.pip_listen),
+            android.graphics.drawable.Icon.createWithResource(this, dev.Akhil.comfort.R.drawable.ic_headphones),
+            getString(dev.Akhil.comfort.R.string.pip_listen),
+            getString(dev.Akhil.comfort.R.string.pip_listen),
             android.app.PendingIntent.getBroadcast(
                 this,
                 0,
@@ -414,7 +414,7 @@ class MainActivity : ComponentActivity() {
             // the listener cannot see from here.
             android.widget.Toast.makeText(
                 this,
-                getString(dev.lelonio.square.R.string.added_to_queue, track.name),
+                getString(dev.Akhil.comfort.R.string.added_to_queue, track.name),
                 android.widget.Toast.LENGTH_SHORT,
             ).show()
         }

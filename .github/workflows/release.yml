@@ -13,6 +13,13 @@ on:
   push:
     branches: [main]
     tags: ['v*']
+    # The site and the notes are deployed and read on their own; a change to
+    # them is not a new build of the app and must not replace the APK a
+    # release already published.
+    paths-ignore:
+      - 'website/**'
+      - '**.md'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:

@@ -44,7 +44,7 @@
     </queries>
 
     <application
-        android:name=".SquareApplication"
+        android:name="dev.lelonio.square.SquareApplication"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -53,16 +53,16 @@
         android:theme="@style/Theme.Square">
 
         <activity
-            android:name=".playback.websdk.WebSdkActivity"
+            android:name="dev.lelonio.square.playback.websdk.WebSdkActivity"
             android:exported="false"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden" />
         <service
-            android:name=".playback.websdk.WebSdkService"
+            android:name="dev.lelonio.square.playback.websdk.WebSdkService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
         <activity
-            android:name=".ui.MainActivity"
+            android:name="dev.lelonio.square.ui.MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:supportsPictureInPicture="true"
@@ -118,12 +118,12 @@
           to fetch. Not exported — only this app ever starts it.
         -->
         <service
-            android:name=".download.DownloadService"
+            android:name="dev.lelonio.square.download.DownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
         <service
-            android:name=".update.UpdateService"
+            android:name="dev.lelonio.square.update.UpdateService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
@@ -147,7 +147,7 @@
 
         <!-- The two-by-two square, the same widget offered at that size. -->
         <receiver
-            android:name=".widget.SquareWidget$Tile"
+            android:name="dev.lelonio.square.widget.SquareWidget$Tile"
             android:exported="true"
             android:label="@string/app_name">
             <intent-filter>
@@ -160,7 +160,7 @@
 
         <!-- The home-screen widget; see widget/SquareWidget. -->
         <receiver
-            android:name=".widget.SquareWidget"
+            android:name="dev.lelonio.square.widget.SquareWidget"
             android:exported="true"
             android:label="@string/app_name">
             <intent-filter>
@@ -172,12 +172,12 @@
         </receiver>
 
         <service
-            android:name=".auth.LoginKeepAlive"
+            android:name="dev.lelonio.square.auth.LoginKeepAlive"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
         <service
-            android:name=".playback.PlaybackService"
+            android:name="dev.lelonio.square.playback.PlaybackService"
             android:exported="true"
             android:foregroundServiceType="mediaPlayback">
             <intent-filter>
@@ -194,7 +194,7 @@
         </service>
 
         <receiver
-            android:name=".update.InstallReceiver"
+            android:name="dev.lelonio.square.update.InstallReceiver"
             android:exported="false" />
 
         <!-- The crash report, handed to whatever app it is shared to; see Report. -->

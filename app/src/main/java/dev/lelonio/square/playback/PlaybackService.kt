@@ -482,7 +482,7 @@ class PlaybackService : MediaLibraryService() {
         setMediaNotificationProvider(
             androidx.media3.session.DefaultMediaNotificationProvider.Builder(this)
                 .build()
-                .apply { setSmallIcon(dev.lelonio.square.R.drawable.ic_notification) },
+                .apply { setSmallIcon(dev.Akhil.comfort.R.drawable.ic_notification) },
         )
 
         // The notification and car buttons carry their own state (shuffle, repeat,
@@ -1656,7 +1656,7 @@ class PlaybackService : MediaLibraryService() {
                 dev.lelonio.square.auth.EngineCredentials.clear(this@PlaybackService)
                 android.widget.Toast.makeText(
                     this@PlaybackService,
-                    getString(dev.lelonio.square.R.string.premium_required),
+                    getString(dev.Akhil.comfort.R.string.premium_required),
                     android.widget.Toast.LENGTH_LONG,
                 ).show()
             }

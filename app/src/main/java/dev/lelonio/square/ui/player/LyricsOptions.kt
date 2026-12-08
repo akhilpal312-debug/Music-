@@ -49,7 +49,7 @@ import com.adamglin.phosphoricons.regular.CaretDown
 import com.adamglin.phosphoricons.regular.Quotes
 import com.adamglin.phosphoricons.regular.Check
 import com.adamglin.phosphoricons.regular.X
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.backend.lyrics.LyricsLibrary
 import dev.lelonio.square.backend.lyrics.LyricsQuery
 import dev.lelonio.square.backend.lyrics.LyricsSource

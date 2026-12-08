@@ -40,7 +40,7 @@ import com.adamglin.phosphoricons.fill.Pause
 import com.adamglin.phosphoricons.fill.Play
 import com.adamglin.phosphoricons.fill.SkipBack
 import com.adamglin.phosphoricons.fill.SkipForward
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import com.adamglin.phosphoricons.Regular
 import com.adamglin.phosphoricons.regular.CornersIn
 import com.adamglin.phosphoricons.regular.MusicNotes

@@ -7,7 +7,7 @@ import android.content.IntentFilter
 import android.media.MediaDrm
 import android.util.Base64
 import androidx.core.content.ContextCompat
-import dev.lelonio.square.BuildConfig
+import dev.Akhil.comfort.BuildConfig
 import dev.lelonio.square.nativecore.NativeBridge
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient

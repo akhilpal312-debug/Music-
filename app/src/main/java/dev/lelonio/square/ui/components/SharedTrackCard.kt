@@ -45,7 +45,7 @@ import com.adamglin.phosphoricons.regular.Plus
 import dev.lelonio.square.ui.glass.backdrop.Backdrop
 import dev.lelonio.square.ui.glass.backdrop.drawBackdrop
 import dev.lelonio.square.ui.glass.backdrop.effects.blur
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.data.CatalogTrack
 import dev.lelonio.square.ui.glass.pressable
 import dev.lelonio.square.ui.player.GlassSurface

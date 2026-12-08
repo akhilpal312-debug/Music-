@@ -29,7 +29,7 @@ import com.adamglin.phosphoricons.Fill
 import com.adamglin.phosphoricons.Regular
 import com.adamglin.phosphoricons.fill.Translate
 import com.adamglin.phosphoricons.regular.Translate
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.ui.glass.LocalGlassEffectConfig
 import dev.lelonio.square.ui.glass.backdrop.Backdrop
 import dev.lelonio.square.ui.glass.liquidGlass

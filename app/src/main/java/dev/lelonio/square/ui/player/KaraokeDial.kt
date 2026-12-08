@@ -32,7 +32,7 @@ import com.adamglin.phosphoricons.Fill
 import com.adamglin.phosphoricons.Regular
 import com.adamglin.phosphoricons.fill.MicrophoneStage
 import com.adamglin.phosphoricons.regular.MicrophoneStage
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.ui.glass.LocalGlassEffectConfig
 import dev.lelonio.square.ui.glass.backdrop.Backdrop
 import androidx.compose.foundation.gestures.awaitEachGesture

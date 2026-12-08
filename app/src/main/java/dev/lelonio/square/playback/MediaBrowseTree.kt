@@ -16,7 +16,7 @@ import androidx.media3.session.SessionResult
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.SquareApplication
 import dev.lelonio.square.data.Catalog
 import dev.lelonio.square.data.CatalogTrack
@@ -711,8 +711,8 @@ class MediaBrowseTree(
 
         /** The two modes the car cannot reach through the standard transport. */
         const val CMD_SHUFFLE = "dev.lelonio.square.SHUFFLE"
-        const val CMD_REPEAT = "dev.lelonio.square.REPEAT"
-        const val CMD_RADIO = "dev.lelonio.square.RADIO"
+        const val CMD_REPEAT = "dev.Akhil.comfort.REPEAT"
+        const val CMD_RADIO = "dev.Akhil.comfort.RADIO"
         const val CMD_LIKE = "dev.lelonio.square.LIKE"
 
         const val ID_ROOT = "sq/root"

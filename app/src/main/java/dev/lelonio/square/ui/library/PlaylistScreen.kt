@@ -113,7 +113,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.BoxScope
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.data.CatalogTrack
 import dev.lelonio.square.ui.MainViewModel
 import dev.lelonio.square.ui.glass.backdrop.Backdrop

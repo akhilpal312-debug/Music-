@@ -63,7 +63,7 @@ import com.adamglin.phosphoricons.fill.Devices
 import com.adamglin.phosphoricons.fill.Pause
 import com.adamglin.phosphoricons.fill.Play
 import com.adamglin.phosphoricons.fill.SkipForward
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.ui.glass.InteractiveHighlight
 import dev.lelonio.square.ui.glass.ScrollingWaveformSeekBar
 import dev.lelonio.square.ui.components.Artwork

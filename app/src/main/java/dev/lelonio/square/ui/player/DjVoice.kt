@@ -111,7 +111,7 @@ internal fun DjStarting() {
             DjMark(color = Color.White, fontSize = 28.sp)
             androidx.compose.foundation.layout.Spacer(Modifier.height(18.dp))
             androidx.compose.material3.Text(
-                androidx.compose.ui.res.stringResource(dev.lelonio.square.R.string.spotify_dj_starting),
+                androidx.compose.ui.res.stringResource(dev.Akhil.comfort.R.string.spotify_dj_starting),
                 style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
                 color = Color.White.copy(alpha = 0.85f),
             )

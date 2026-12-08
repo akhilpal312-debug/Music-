@@ -76,7 +76,7 @@ import com.adamglin.phosphoricons.regular.MusicNotes
 import com.adamglin.phosphoricons.regular.CaretDown
 import com.adamglin.phosphoricons.regular.CaretUp
 import com.adamglin.phosphoricons.regular.Check
-import dev.lelonio.square.R
+import dev.Akhil.comfort.R
 import dev.lelonio.square.SquareApplication
 import dev.lelonio.square.data.GlassProfile
 import dev.lelonio.square.ui.glass.GlassEffectConfig

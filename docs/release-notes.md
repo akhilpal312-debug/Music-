@@ -1,3 +1,32 @@
+## What's new in 1.0.0
+
+- **Comfort has its own identity now.** The app ships as `com.akhil.comfort`
+  under the namespace `dev.Akhil.comfort` instead of the fork's old package, so
+  it installs and updates as Comfort and nothing else.
+- **A fresh install, not an upgrade.** Because the package id changed, this
+  is a separate app to Android: it does not replace the old `dev.lelonio.square`
+  build, and the old build can be uninstalled whenever you like. Every Comfort
+  release from here on updates this one in place.
+- **Updates keep working the same way.** The app still asks the project's
+  manifest first and GitHub releases second, verifies the published SHA-256
+  before handing the file to Android, and shows Play's own flow for installs
+  that came from Play. Nothing about the update path changed, only the package
+  it is about.
+- **Everything 0.0.12 brought is here.** The listening engine that picks the
+  next song from what you actually play, skip, finish and like; the
+  Music intelligence settings with reset; checksum-verified updates.
+
+## Update information
+
+- Version: 1.0.0 (versionCode 1)
+- Application ID: `com.akhil.comfort`
+- Signed with the project's release key, certificate SHA-256
+  `9b3e6267f6617c4a623bd281d3e4093629fbb58c377828497a67a5f18ac920fb` — every
+  Comfort release from 1.0.0 on is signed with this key, so they install over
+  each other without an uninstall
+- The notes you are reading are the ones the update sheet shows, under the
+  version number
+
 ## What's new in 0.0.12
 
 - **Comfort chooses the next song instead of shuffling a station.** When the
