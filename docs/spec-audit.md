@@ -19,7 +19,7 @@ but not in the shape the brief describes; **missing** — not there.
 | Library | **partly** | `ui/library/LibraryScreen.kt`: filters All / Playlists / Artists / Albums / Podcasts (`:113`), search field, followed-artists carousel, grid/list switch, sort, counts, empty and loading states. Songs, Favourites, Downloaded songs, Local files and Recently played are **not** filter chips: Liked Songs and Local files are pseudo-playlists (`MainViewModel.kt:2722, 2764`), the downloaded shelf is built in `MainViewModel.kt:4385`, and recently played is a Home shelf. |
 | Search | **partly** | `ui/search/SearchScreen.kt`: tracks, videos, artists, albums, playlists, with search history, clear-all and swipe-to-delete, debounced in `MainViewModel.kt:1643`. No trending searches and no query suggestions (the `SuggestionsState` in the ViewModel is playlist suggestions, something else). |
 | Now Playing | **exists** | `ui/player/PlayerScreen.kt` + `components/AmbientArtworkBackground.kt`: the playing artwork as a blurred background that crossfades per track, heart (Liked Songs), lyrics stage, queue, device picker, shuffle, repeat, progress, swipe on the cover for next/previous (`player/CoverGestures.kt`). |
-| — album-art carousel / parallax | **partly** | One cover with scale, parallax and gestures — not the multi-card carousel of the reference image. |
+| — album-art carousel / parallax | **exists** | `ui/player/CoverCarousel.kt`, in the player's stage (added in 1.2.3): the playing sleeve as a card, the tracks either side of it tucked behind it (smaller, turned, dimmed), a horizontal drag that turns to them and plays the card that arrives, and the stack following any track change. The sleeves come from the queue's own `artworkUri` (`ui/player/PlayerState.kt`). |
 | Five widgets | **exists** | `widget/ComfortWidget.kt`: Mini 2×1, Classic 2×2, Wide 4×2, Immersive 4×4 (added in 1.2.0), Vinyl 2×2. All real `RemoteViews`, real playback data, real presses. |
 
 ## Features
@@ -49,6 +49,9 @@ but not in the shape the brief describes; **missing** — not there.
 - 1.2.1 — the Home greeting, which had been written and never drawn.
 - 1.2.2 — the Home hero card: the current artwork as a wash, the greeting, one
   Play. The greeting moved out of the header into the card.
+- 1.2.3 — the player's cover carousel: the playing sleeve as a card with the
+  queue's tracks tucked behind it either side, and a horizontal drag that turns
+  to them.
 - Site: 1.2.0→1.2.1 digest and download, and the download header no longer
   names a release from three versions ago.
 
@@ -58,4 +61,3 @@ but not in the shape the brief describes; **missing** — not there.
    Focus/Energy; otherwise the current chips are the honest version.
 2. Save-queue-as-playlist.
 3. Reduced-motion support.
-4. Album-art carousel on the player, if the single-cover parallax is not enough.

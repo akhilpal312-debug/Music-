@@ -315,6 +315,10 @@ fun rememberQueue(player: Player?): State<List<QueueEntry>> {
                     recommended = metadata.extras?.getBoolean(dev.lelonio.square.data.SmartShuffle.RECOMMENDED) == true,
                     queued = metadata.extras?.getBoolean(dev.lelonio.square.ui.EXTRA_PLAY_NEXT) == true,
                     contextLabel = metadata.extras?.getString(dev.lelonio.square.ui.EXTRA_CONTEXT_LABEL).orEmpty(),
+                    // Its own sleeve, so the player's carousel can show what is
+                    // coming without asking the catalogue about every track in
+                    // the queue.
+                    artwork = metadata.artworkUri?.toString(),
                 )
             }
         }

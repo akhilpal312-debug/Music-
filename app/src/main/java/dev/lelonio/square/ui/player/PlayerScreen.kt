@@ -1392,16 +1392,57 @@ fun PlayerScreen(
                                 // sleeve when that was taken off this screen.
                                 // The picture fades as the finger goes rather
                                 // than sliding; see coverSwipe.
-                                Stage.COVER -> CoverGestures(
-                                    onNext = onNext,
-                                    onPrevious = onPrevious,
-                                    canGoNext = state.hasNext,
-                                    canGoPrevious = state.hasPrevious,
-                                    followFinger = false,
-                                    onDrag = { coverSwipe.floatValue = it },
-                                    modifier = Modifier.fillMaxSize(),
-                                ) {
-                                    Box(Modifier.fillMaxSize())
+                                // The cover used to be drawn behind this slot
+                                // and the slot kept nothing but the track-change
+                                // swipe. What it holds now is the carousel: the
+                                // playing sleeve as a card, the tracks either
+                                // side of it tucked behind it, and the same
+                                // swipe, spent on turning the card rather than
+                                // on dimming the picture. See CoverCarousel.
+                                Stage.COVER -> {
+                                    val carousel = remember(
+                                        queue,
+                                        state.artworkUrl,
+                                        state.title,
+                                        state.artist,
+                                        state.hasItem,
+                                    ) {
+                                        val at = queue.indexOfFirst { it.isCurrent }
+                                        when {
+                                            at >= 0 -> queue.mapIndexed { i, entry ->
+                                                // The playing card is drawn from
+                                                // the player's own state: it is
+                                                // the sharpest copy of that
+                                                // sleeve on the screen, and the
+                                                // queue's entry only has the one
+                                                // it was queued with.
+                                                if (i == at) {
+                                                    CoverCard(
+                                                        index = entry.index,
+                                                        artworkUrl = state.artworkUrl ?: entry.artwork,
+                                                        title = state.title.ifBlank { entry.title },
+                                                        artist = state.artist.ifBlank { entry.artist },
+                                                    )
+                                                } else {
+                                                    CoverCard(entry.index, entry.artwork, entry.title, entry.artist)
+                                                }
+                                            } to at
+                                            // Another device is playing, or the
+                                            // timeline has not been built yet:
+                                            // one card, which still says what
+                                            // this screen is about.
+                                            state.hasItem -> listOf(
+                                                CoverCard(0, state.artworkUrl, state.title, state.artist),
+                                            ) to 0
+                                            else -> emptyList<CoverCard>() to 0
+                                        }
+                                    }
+                                    CoverCarousel(
+                                        cards = carousel.first,
+                                        current = carousel.second,
+                                        onSelect = onPlayQueueItem,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
                                 }
 
                                 Stage.VIDEO -> Column(

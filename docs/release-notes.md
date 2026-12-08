@@ -1,3 +1,17 @@
+## What's new in 1.2.3
+
+- **The player's picture is a stack of cards now.** The playing sleeve sits in
+  the middle as a card, and the tracks either side of it are tucked behind it —
+  smaller, turned towards the middle, dimmed. Drag across them and the next card
+  comes to the centre and starts playing; the blurred record underneath stays
+  where it was.
+- **It is the queue you are turning, not a picture of it.** The cards come from
+  the tracks either side of the one playing, in play order, so a swipe can only
+  land on a song that is actually next. The transport's next and previous move
+  the same stack.
+- The card follows a track change made anywhere else — the bar, the widgets, the
+  end of a song — so the middle sleeve is always the one you are hearing.
+
 ## What's new in 1.2.2
 
 - **A hero card at the top of the home page.** The record that is playing, its

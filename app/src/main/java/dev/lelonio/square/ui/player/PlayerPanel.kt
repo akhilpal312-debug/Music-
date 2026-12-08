@@ -286,6 +286,8 @@ data class QueueEntry(
     val queued: Boolean = false,
     /** The playlist or album it came from, for the "Next from" heading. */
     val contextLabel: String = "",
+    /** Its sleeve, where the queue carries one; see CoverCarousel. */
+    val artwork: String? = null,
 )
 
 /**
