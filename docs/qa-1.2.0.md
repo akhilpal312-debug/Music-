@@ -91,6 +91,11 @@ either.
 **Version.** `versionCode 3`, `versionName 1.2.0`; `docs/release-notes.md`
 gained the 1.2.0 section the release page and the in-app update sheet read.
 
+**Shipped as 1.2.1.** After this report was first written, the Home greeting
+(defined and never drawn) was wired up and the version moved to
+`versionCode 4` / `1.2.1` so the published artifact matches the source. See
+`docs/spec-audit.md` for the full brief-against-code picture.
+
 ## What was actually verified
 
 | Check | Result |
@@ -111,22 +116,21 @@ Those are the checks a real device is for, and they are still owed.
 
 ## Known limitations
 
-1. **Signing identity.** The APKs and the AAB built here are signed with
-   `comfort-release.jks` from this workspace, whose certificate is
-   `da2e2d92…`. The published Comfort 1.1.0 is signed with
-   `9b3e6267…`, which lives only in the repository's CI secrets
-   (`SIGNING_KEYSTORE_BASE64`). Android will refuse these local builds as an
-   update to an installed Comfort. A shippable build has to come from the
-   `Release` workflow, which checks that the signature matches the release key
-   before it publishes anything — i.e. from a push to `main` carrying the
-   version bump. **No push was made.**
+1. **Signing identity — resolved by shipping through CI.** The APKs built
+   locally are signed with `comfort-release.jks` from this workspace, whose
+   certificate is `da2e2d92…`, and Android would refuse them as an update to an
+   installed Comfort. The released builds come from the `Release` workflow
+   instead, which signs with `SIGNING_KEYSTORE_BASE64` and checks the
+   certificate before publishing: v1.2.0 and v1.2.1 are both
+   `9b3e6267…`, the same key as 1.1.0, so they install over it in place. The
+   `.aab` here is still a local build and carries that local signature.
 2. **The release workflow publishes APKs, not an AAB.** It builds
    `square-<version>-{arm64-v8a,armeabi-v7a,universal}.apk` and uploads those.
    The `.aab` here was built locally and carries the same signing caveat.
-3. **The website still points at 1.1.0.** `website/lib/site.ts` and
-   `api/update/route.ts` have the 1.1.0 size and SHA-256; they must be updated
-   with the real published artifact's digest after a release, or the updater
-   falls back to GitHub without a checksum.
+3. **The website must follow every release.** `website/lib/site.ts` and
+   `api/update/route.ts` carry one version, size and SHA-256; they were moved
+   to 1.2.1 with its published digest, and must be moved again with each
+   release, or the updater falls back to GitHub without a checksum.
 4. **The tutorial is English only.** The app has twelve languages; the new
    strings fall back to English rather than being translated, which is the
    existing behaviour for untranslated strings.
