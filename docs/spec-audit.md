@@ -13,7 +13,7 @@ but not in the shape the brief describes; **missing** — not there.
 | --- | --- | --- |
 | Home | **exists** | `ui/home/HomeScreen.kt`. Collapsing header with the Comfort lockup, the source-and-account line (tap to switch source), friends' faces, avatar → settings, the greeting by the hour (added in 1.2.1), chips, and shelves: On repeat, Jump back in, New from your artists, Listening artists, All-time favourites, Recently played, Trending now. |
 | — mood navigation (Home / Podcasts / Sleep / Relax / Sad / Focus / Energy) | **partly** | The chip row is `Feed.ALL/FOR_YOU/ARTISTS/PODCASTS` (`HomeScreen.kt:108`), filtered to the chips that actually have shelves under them. There are no Sleep/Relax/Sad/Focus/Energy chips. A mood engine does exist (`intelligence/Mood.kt`) and can be overridden by hand in Settings → Music intelligence; it steers recommendations, it is not a nav bar. |
-| — cinematic hero card with dynamic artwork, greeting, Play | **missing** | There is no hero banner on Home. `components/HeroBackdrop.kt` exists but is used by the playlist page and the player, not by Home. |
+| — cinematic hero card with dynamic artwork, greeting, Play | **exists** | `ui/components/HomeHeroCard.kt`, first item of the Home feed (added in 1.2.2): the current artwork as a full-width wash, the greeting by the hour, and one Play/Pause that drives the same session as the bar. Falls back to the last track played here when nothing is loaded. |
 | New | **exists** | `ui/browse/NewScreen.kt`: New songs, New episodes, New from followed artists, New this week, New releases, plus a hero row that carries "New" / "Trending" labels. |
 | Radio | **partly** | `ui/browse/RadioScreen.kt` renders Spotify's own browse shelves, then "Stations for you" — one station per artist the account has actually played. It is not the fixed Chill / Commute / Focus / Sleep / Relax / Energy / Sad / Instrumental grid: those came from the mock, and inventing categories the catalogue does not supply would be dummy content. |
 | Library | **partly** | `ui/library/LibraryScreen.kt`: filters All / Playlists / Artists / Albums / Podcasts (`:113`), search field, followed-artists carousel, grid/list switch, sort, counts, empty and loading states. Songs, Favourites, Downloaded songs, Local files and Recently played are **not** filter chips: Liked Songs and Local files are pseudo-playlists (`MainViewModel.kt:2722, 2764`), the downloaded shelf is built in `MainViewModel.kt:4385`, and recently played is a Home shelf. |
@@ -47,15 +47,15 @@ but not in the shape the brief describes; **missing** — not there.
 
 - 1.2.0 — Comfort Immersive (5th widget) and the sign-in tutorial.
 - 1.2.1 — the Home greeting, which had been written and never drawn.
+- 1.2.2 — the Home hero card: the current artwork as a wash, the greeting, one
+  Play. The greeting moved out of the header into the card.
 - Site: 1.2.0→1.2.1 digest and download, and the download header no longer
   names a release from three versions ago.
 
 ## Still open, in the order I would take them
 
-1. Home hero card (artwork, greeting, one Play) — the biggest visual gap
-   against the reference.
-2. Mood chips on Home, if the catalogue can actually fill Sleep/Relax/Sad/
+1. Mood chips on Home, if the catalogue can actually fill Sleep/Relax/Sad/
    Focus/Energy; otherwise the current chips are the honest version.
-3. Save-queue-as-playlist.
-4. Reduced-motion support.
-5. Album-art carousel on the player, if the single-cover parallax is not enough.
+2. Save-queue-as-playlist.
+3. Reduced-motion support.
+4. Album-art carousel on the player, if the single-cover parallax is not enough.

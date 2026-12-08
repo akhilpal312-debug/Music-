@@ -1,3 +1,18 @@
+## What's new in 1.2.2
+
+- **A hero card at the top of the home page.** The record that is playing, its
+  artwork blown up and softened across a full-width card, the greeting over it
+  ("Good evening, Akhil", by the phone's clock) and one Play button. Pressing
+  it starts or pauses the same session the bar at the bottom drives — on this
+  phone, or on the speaker it is connected to.
+- **Nothing playing yet, and the card still has a song.** It falls back to the
+  last track played here, so a first launch after an update opens on the record
+  rather than on a blank frame.
+- **The change of song is a change, not a cut.** The wash, the sleeve and the
+  two lines cross-fade together when the track does, and the card itself never
+  moves.
+- The greeting has left the header for the card, so it is said once.
+
 ## What's new in 1.2.1
 
 - **The home page greets you again.** "Good morning, Akhil" — or afternoon,

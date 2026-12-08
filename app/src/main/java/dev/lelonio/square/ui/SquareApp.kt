@@ -1821,6 +1821,47 @@ fun SquareApp(
                                         0, null, false, label, 0L,
                                     )
                                 },
+                                // The card at the top of the page: what the
+                                // player has, and — on a phone that has not
+                                // played anything yet — the song last played
+                                // here, so the card is about a record in both
+                                // cases and never about nothing.
+                                hero = if (playback.hasItem) {
+                                    dev.lelonio.square.ui.components.HomeHero(
+                                        artworkUrl = playback.artworkUrl,
+                                        title = playback.title,
+                                        subtitle = playback.artist,
+                                        playing = playback.wantsPlay,
+                                        buffering = playback.isBuffering,
+                                    )
+                                } else {
+                                    recent.firstOrNull()?.let { last ->
+                                        dev.lelonio.square.ui.components.HomeHero(
+                                            artworkUrl = last.artworkUrl,
+                                            title = last.name,
+                                            subtitle = last.artist,
+                                            playing = false,
+                                        )
+                                    }
+                                },
+                                // The transport's own play/pause, on the card:
+                                // this phone or the speaker in the other room,
+                                // the same as the bar at the bottom does.
+                                onHeroPlay = {
+                                    if (playback.hasItem) {
+                                        if (remote != null) {
+                                            val playing = remote?.playing == true
+                                            onRemote { id ->
+                                                if (playing) RemoteConnect.pause(id)
+                                                else RemoteConnect.play(id)
+                                            }
+                                        } else {
+                                            player?.togglePlay()
+                                        }
+                                    } else if (recent.isNotEmpty()) {
+                                        onPlay(recent, 0, null, false, playAgainLabel, 0L)
+                                    }
+                                },
                                 onPlayTrending = { tracks, index ->
                                     val seed = tracks.getOrNull(index)
                                     val youtube = seed != null && (

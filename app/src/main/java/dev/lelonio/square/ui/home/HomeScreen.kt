@@ -189,6 +189,13 @@ fun HomeScreen(
     onWantPodcasts: () -> Unit = {},
     /** An episode tile: played, not opened. */
     onPlayEpisode: (CatalogPlaylist, String) -> Unit = { _, _ -> },
+    /**
+     * The song the card at the top of the page is about, or null to leave the
+     * page without one — nothing is playing and nothing was played here.
+     */
+    hero: dev.lelonio.square.ui.components.HomeHero? = null,
+    /** Starts the song the card is showing, or pauses it where it is. */
+    onHeroPlay: () -> Unit = {},
 ) {
     if (youtubeMode) {
         YouTubeHome(
@@ -303,6 +310,13 @@ fun HomeScreen(
             // common, so keeping the old offset drops the new one in the middle
             // of itself.
             //
+            // The greeting the card at the top of the page carries: the hour,
+            // and the first name of whose account it is.
+            val heroGreeting = listOfNotNull(
+                stringResource(greeting()),
+                state.displayName.takeIf { it.isNotBlank() }?.substringBefore(' '),
+            ).joinToString(", ")
+
             // The first run is skipped, and that is the whole point: an effect
             // keyed on the filter also runs when this screen is composed, which
             // is every time the listener comes back from a playlist. The page
@@ -406,6 +420,26 @@ fun HomeScreen(
                 if (offline) {
                     item(key = "offline") {
                         dev.lelonio.square.ui.components.OfflineNotice(onRetry = onRetryOnline)
+                    }
+                }
+
+                // The card the brief asks for, and the first thing on the page
+                // in everything but name: the greeting, the record's colours,
+                // and one Play. Only on "Everything" — the other chips are a
+                // filter over the rows below, and a card about the account's
+                // own listening does not belong to any one of them.
+                if (hero != null && current == Feed.ALL) {
+                    item(key = "hero", contentType = "hero") {
+                        dev.lelonio.square.ui.components.HomeHeroCard(
+                            greeting = heroGreeting,
+                            artworkUrl = hero.artworkUrl,
+                            title = hero.title,
+                            subtitle = hero.subtitle,
+                            playing = hero.playing,
+                            buffering = hero.buffering,
+                            onPlay = onHeroPlay,
+                            modifier = Modifier.padding(top = 6.dp, bottom = 6.dp),
+                        )
                     }
                 }
 
@@ -770,35 +804,10 @@ private fun Header(
                             transformOrigin = TransformOrigin(0f, 0.5f)
                         },
                 )
-                // Who the page is for, by the hour.
-                //
-                // It was written and never drawn — [greeting] had no caller
-                // until now — and the header kept saying only which service
-                // this is. Decoration, so it goes with the rest of it when the
-                // header collapses: height and alpha together, or the bar would
-                // be left with a blank line under the name.
-                Text(
-                    listOfNotNull(
-                        stringResource(greeting()),
-                        name.takeIf { it.isNotBlank() }?.substringBefore(' '),
-                    ).joinToString(", "),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = InkDim,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .padding(top = 2.dp)
-                        .layout { measurable, constraints ->
-                            val placeable = measurable.measure(constraints)
-                            val height = ((1f - collapse()) * placeable.height).toInt()
-                            layout(placeable.width, height) { placeable.place(0, 0) }
-                        }
-                        .graphicsLayer {
-                            clip = true
-                            alpha = (1f - collapse() * 1.6f).coerceIn(0f, 1f)
-                            transformOrigin = TransformOrigin(0f, 0f)
-                        },
-                )
+                // The greeting used to be drawn here. It lives in the hero
+                // card now — see HomeHeroCard — because it is the card's line
+                // in the reference and not the bar's: two of them on one
+                // screen said the same thing twice.
             }
 
             // Falls back to the generated cover keyed on the name, which is what
