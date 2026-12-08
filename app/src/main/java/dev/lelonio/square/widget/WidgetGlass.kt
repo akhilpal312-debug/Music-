@@ -6,8 +6,10 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PointF
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import androidx.core.graphics.createBitmap
@@ -100,6 +102,133 @@ internal object WidgetGlass {
         canvas.translate(pad.toFloat(), (size - layout.height) / 2f)
         layout.draw(canvas)
         canvas.restore()
+        return out
+    }
+
+    /**
+     * A record, [size] pixels square, its label the cover of what is playing.
+     *
+     * The grooves and the light across them are drawn rather than drawn from a
+     * picture so the disc is sharp at whatever size the widget is resized to.
+     * With [arm], the tonearm of the wide widget is laid over it, its needle
+     * resting on the last of the grooves.
+     */
+    fun vinyl(cover: Bitmap?, size: Int, density: Float, arm: Boolean): Bitmap {
+        val out = createBitmap(size, size)
+        val canvas = Canvas(out)
+        val radius = size / 2f
+        val centre = PointF(radius, radius)
+
+        canvas.drawCircle(centre.x, centre.y, radius * 0.98f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = RadialGradient(
+                centre.x, centre.y, radius,
+                intArrayOf(Color.rgb(0x33, 0x33, 0x39), Color.rgb(0x17, 0x17, 0x1B), Color.rgb(0x09, 0x09, 0x0B)),
+                floatArrayOf(0.12f, 0.68f, 1f), Shader.TileMode.CLAMP,
+            )
+        })
+
+        // The grooves: rings a hair lighter than the disc, closer together the
+        // further they are from the label.
+        val groove = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = (0.7f * density).coerceAtLeast(0.7f)
+            color = Color.argb(0x1F, 255, 255, 255)
+        }
+        val step = (3f * density).coerceAtLeast(2.2f)
+        var ring = radius * 0.94f
+        while (ring > radius * 0.42f) {
+            canvas.drawCircle(centre.x, centre.y, ring, groove)
+            ring -= step
+        }
+
+        // The light a record throws off as it turns, from the top left.
+        canvas.drawCircle(centre.x, centre.y, radius * 0.98f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                0f, 0f, size.toFloat(), size * 0.75f,
+                Color.argb(0x2E, 255, 255, 255), Color.argb(0, 255, 255, 255), Shader.TileMode.CLAMP,
+            )
+        })
+
+        // The label, the cover cropped to the circle.
+        val labelRadius = radius * 0.34f
+        val label = (labelRadius * 2).toInt().coerceAtLeast(8)
+        canvas.save()
+        canvas.clipPath(Path().apply { addCircle(centre.x, centre.y, labelRadius, Path.Direction.CW) })
+        if (cover != null) {
+            canvas.drawBitmap(
+                centreCrop(cover, label, label), centre.x - labelRadius, centre.y - labelRadius,
+                Paint(Paint.FILTER_BITMAP_FLAG),
+            )
+        } else {
+            canvas.drawColor(Color.rgb(0x4A, 0x4A, 0x52))
+        }
+        canvas.restore()
+        canvas.drawCircle(centre.x, centre.y, labelRadius, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = (1.1f * density).coerceAtLeast(1f)
+            color = Color.argb(0x38, 255, 255, 255)
+        })
+        // The spindle.
+        canvas.drawCircle(
+            centre.x, centre.y, (2.4f * density).coerceAtLeast(2f),
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(0xC0, 0x0C, 0x0C, 0x0E) },
+        )
+
+        if (arm) {
+            val pivotX = size * 0.90f
+            val pivotY = size * 0.10f
+            val headX = size * 0.46f
+            val headY = size * 0.68f
+            val metal = Color.argb(0xE6, 0xE6, 0xE6, 0xEC)
+            canvas.drawLine(pivotX, pivotY, headX, headY, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = (3f * density).coerceAtLeast(2.4f)
+                strokeCap = Paint.Cap.ROUND
+                color = metal
+            })
+            canvas.drawRoundRect(
+                RectF(headX - 5.5f * density, headY - 4 * density, headX + 5.5f * density, headY + 11 * density),
+                2.5f * density, 2.5f * density,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply { color = metal },
+            )
+            canvas.drawCircle(pivotX, pivotY, 6.5f * density, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(0xF0, 0x38, 0x38, 0x3E)
+            })
+            canvas.drawCircle(pivotX, pivotY, 6.5f * density, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = (1.1f * density).coerceAtLeast(1f)
+                color = Color.argb(0x66, 255, 255, 255)
+            })
+        }
+        return out
+    }
+
+    /**
+     * The song as a waveform, [fraction] of it lit.
+     *
+     * The heights are the song's own: grown from its title, so a song keeps
+     * the same shape every time it comes round, and no two look alike. What
+     * the bar says that is real is how far the song has got.
+     */
+    fun waveform(seed: String?, fraction: Float, width: Int, height: Int, density: Float): Bitmap {
+        val out = createBitmap(width.coerceAtLeast(8), height.coerceAtLeast(6))
+        val canvas = Canvas(out)
+        val count = (width / (5f * density)).toInt().coerceIn(10, 64)
+        val step = width / count.toFloat()
+        val bar = (step * 0.46f).coerceAtLeast(1.4f * density)
+        val random = java.util.Random((seed ?: "comfort").hashCode().toLong())
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        for (i in 0 until count) {
+            val swell = 0.45f + 0.55f * kotlin.math.abs(kotlin.math.sin((i + 1) * 0.7f))
+            val barHeight = height * (0.32f + 0.68f * swell * (0.6f + 0.4f * random.nextFloat()))
+            val x = i * step + (step - bar) / 2f
+            val lit = (i + 0.5f) / count <= fraction
+            paint.color = if (lit) Color.WHITE else Color.argb(0x59, 255, 255, 255)
+            canvas.drawRoundRect(
+                RectF(x, (height - barHeight) / 2f, x + bar, (height + barHeight) / 2f),
+                bar / 2f, bar / 2f, paint,
+            )
+        }
         return out
     }
 

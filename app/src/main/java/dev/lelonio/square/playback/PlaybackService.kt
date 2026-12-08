@@ -1833,6 +1833,10 @@ class PlaybackService : MediaLibraryService() {
                             artist = metadata.artist?.toString().orEmpty(),
                             artworkUri = metadata.artworkUri?.toString(),
                             playing = player.isPlaying,
+                            positionMs = player.currentPosition.coerceAtLeast(0),
+                            durationMs = player.duration.takeIf { it > 0 } ?: 0,
+                            shuffle = player.shuffleModeEnabled,
+                            repeat = player.repeatMode,
                         ),
                     )
                 }
@@ -2262,20 +2266,9 @@ class PlaybackService : MediaLibraryService() {
         SessionKeeper.engine = null
         // Before cancelling the scope: the last position is the one worth having.
         runCatching { savePlayback() }
-        // Nothing plays once the service is gone, whatever the widget last heard.
-        runCatching {
-            player.currentMediaItem?.mediaMetadata?.let { metadata ->
-                dev.lelonio.square.widget.SquareWidget.publish(
-                    this,
-                    dev.lelonio.square.widget.SquareWidget.NowPlaying(
-                        title = metadata.title?.toString().orEmpty(),
-                        artist = metadata.artist?.toString().orEmpty(),
-                        artworkUri = metadata.artworkUri?.toString(),
-                        playing = false,
-                    ),
-                )
-            }
-        }
+        // Nothing plays once the service is gone, whatever the widget last
+        // heard. The song is kept, only the play taken off its button.
+        runCatching { dev.lelonio.square.widget.SquareWidget.stopped(this) }
         scope.cancel()
         session?.run {
             player.release()

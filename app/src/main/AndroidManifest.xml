@@ -158,6 +158,55 @@
                 android:resource="@xml/square_widget_tile_info" />
         </receiver>
 
+        <!-- The four Comfort widgets; see widget/ComfortWidget. -->
+        <receiver
+            android:name="dev.lelonio.square.widget.ComfortWidget$Mini"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/comfort_mini_info" />
+        </receiver>
+
+        <receiver
+            android:name="dev.lelonio.square.widget.ComfortWidget$Classic"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/comfort_classic_info" />
+        </receiver>
+
+        <receiver
+            android:name="dev.lelonio.square.widget.ComfortWidget$Wide"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/comfort_wide_info" />
+        </receiver>
+
+        <receiver
+            android:name="dev.lelonio.square.widget.ComfortWidget$Vinyl"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/comfort_vinyl_info" />
+        </receiver>
+
         <!-- The home-screen widget; see widget/SquareWidget. -->
         <receiver
             android:name="dev.lelonio.square.widget.SquareWidget"

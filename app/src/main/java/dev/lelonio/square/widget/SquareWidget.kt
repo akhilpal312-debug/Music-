@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -12,6 +13,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.graphics.drawable.toBitmap
+import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import coil.imageLoader
@@ -54,40 +56,11 @@ open class SquareWidget : AppWidgetProvider() {
         refresh(context)
 
     override fun onReceive(context: Context, intent: Intent) {
-        when (intent.action) {
-            ACTION_PREVIOUS, ACTION_TOGGLE, ACTION_NEXT -> press(context, intent.action!!)
+        val action = intent.action
+        when (action) {
+            in CONTROLS -> command(context, action!!, goAsync())
             else -> super.onReceive(context, intent)
         }
-    }
-
-    /**
-     * A button pressed: handed to the player through a controller, as the app's
-     * own screens do.
-     *
-     * Not as a media key sent to the service: started that way with nothing
-     * loaded, the service has to come to the foreground with nothing to show,
-     * and Android ends the app for it. Connecting starts the service as an
-     * ordinary bound one, which may then put itself in the foreground once the
-     * music actually plays.
-     */
-    private fun press(context: Context, action: String) {
-        val pending = goAsync()
-        val app = context.applicationContext
-        val token = SessionToken(app, ComponentName(app, PlaybackService::class.java))
-        val future = MediaController.Builder(app, token).buildAsync()
-        future.addListener({
-            val controller = runCatching { future.get() }.getOrNull()
-            try {
-                when (action) {
-                    ACTION_PREVIOUS -> controller?.seekToPrevious()
-                    ACTION_NEXT -> controller?.seekToNext()
-                    ACTION_TOGGLE -> controller?.let { if (it.isPlaying) it.pause() else it.play() }
-                }
-            } finally {
-                controller?.release()
-                pending.finish()
-            }
-        }, MoreExecutors.directExecutor())
     }
 
     /** What the widget shows of the song. */
@@ -96,12 +69,26 @@ open class SquareWidget : AppWidgetProvider() {
         val artist: String,
         val artworkUri: String?,
         val playing: Boolean,
-    )
+        /** How far into the song, and how long it runs; zero when unknown. */
+        val positionMs: Long = 0,
+        val durationMs: Long = 0,
+        val shuffle: Boolean = false,
+        /** Media3's own repeat modes: off, all, one. */
+        val repeat: Int = Player.REPEAT_MODE_OFF,
+    ) {
+        /** The played part of it, from nothing to the whole song. */
+        val fraction: Float get() = if (durationMs <= 0) 0f else (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
+    }
 
     companion object {
-        private const val ACTION_PREVIOUS = "dev.lelonio.square.widget.PREVIOUS"
-        private const val ACTION_TOGGLE = "dev.lelonio.square.widget.TOGGLE"
-        private const val ACTION_NEXT = "dev.lelonio.square.widget.NEXT"
+        internal const val ACTION_PREVIOUS = "dev.lelonio.square.widget.PREVIOUS"
+        internal const val ACTION_TOGGLE = "dev.lelonio.square.widget.TOGGLE"
+        internal const val ACTION_NEXT = "dev.lelonio.square.widget.NEXT"
+        internal const val ACTION_SHUFFLE = "dev.lelonio.square.widget.SHUFFLE"
+        internal const val ACTION_REPEAT = "dev.lelonio.square.widget.REPEAT"
+
+        /** Every press the widgets send; see [command]. */
+        internal val CONTROLS = setOf(ACTION_PREVIOUS, ACTION_TOGGLE, ACTION_NEXT, ACTION_SHUFFLE, ACTION_REPEAT)
         const val ACTION_OPEN_PLAYLIST = "dev.lelonio.square.widget.OPEN_PLAYLIST"
         const val EXTRA_URI = "dev.lelonio.square.widget.URI"
         const val EXTRA_NAME = "dev.lelonio.square.widget.NAME"
@@ -114,6 +101,47 @@ open class SquareWidget : AppWidgetProvider() {
         private var drawing: Job? = null
         private var last: NowPlaying? = null
 
+        /**
+         * A button pressed: handed to the player through a controller, as the
+         * app's own screens do.
+         *
+         * Not as a media key sent to the service: started that way with nothing
+         * loaded, the service has to come to the foreground with nothing to show,
+         * and Android ends the app for it. Connecting starts the service as an
+         * ordinary bound one, which may then put itself in the foreground once the
+         * music actually plays.
+         */
+        internal fun command(context: Context, action: String, pending: BroadcastReceiver.PendingResult?) {
+            val app = context.applicationContext
+            val token = SessionToken(app, ComponentName(app, PlaybackService::class.java))
+            val future = MediaController.Builder(app, token).buildAsync()
+            future.addListener({
+                val controller = runCatching { future.get() }.getOrNull()
+                try {
+                    when (action) {
+                        ACTION_PREVIOUS -> controller?.seekToPrevious()
+                        ACTION_NEXT -> controller?.seekToNext()
+                        ACTION_TOGGLE -> controller?.let { if (it.isPlaying) it.pause() else it.play() }
+                        ACTION_SHUFFLE -> controller?.let { it.shuffleModeEnabled = !it.shuffleModeEnabled }
+                        ACTION_REPEAT -> controller?.let {
+                            it.repeatMode = when (it.repeatMode) {
+                                Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+                                Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+                                else -> Player.REPEAT_MODE_OFF
+                            }
+                        }
+                    }
+                } finally {
+                    controller?.release()
+                    pending?.finish()
+                }
+                // The widgets draw the state the press came from until the
+                // service next reports; drawing it now makes the button feel
+                // answered. See the state kept in [stored].
+                if (action == ACTION_SHUFFLE || action == ACTION_REPEAT) refresh(app)
+            }, MoreExecutors.directExecutor())
+        }
+
         /** A new song or state from the playback service; ignored when nothing changed. */
         fun publish(context: Context, now: NowPlaying) {
             if (now == last) return
@@ -123,6 +151,24 @@ open class SquareWidget : AppWidgetProvider() {
                 .putString("artist", now.artist)
                 .putString("artwork", now.artworkUri)
                 .putBoolean("playing", now.playing)
+                .putLong("position", now.positionMs)
+                .putLong("duration", now.durationMs)
+                .putBoolean("shuffle", now.shuffle)
+                .putInt("repeat", now.repeat)
+                .apply()
+            refresh(context)
+        }
+
+        /**
+         * Nothing is playing any more, with the song kept: the service going
+         * away should not empty the widget, only take the play off its button.
+         */
+        fun stopped(context: Context) {
+            val now = stored(context) ?: return
+            if (!now.playing) return
+            last = now.copy(playing = false)
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putBoolean("playing", false)
                 .apply()
             refresh(context)
         }
@@ -133,18 +179,25 @@ open class SquareWidget : AppWidgetProvider() {
             val manager = AppWidgetManager.getInstance(app)
             val ids = manager.getAppWidgetIds(ComponentName(app, SquareWidget::class.java)) +
                 manager.getAppWidgetIds(ComponentName(app, Tile::class.java))
-            if (ids.isEmpty()) return
+            val comfort = ComfortWidget.targets(app)
+            if (ids.isEmpty() && comfort.isEmpty()) return
             drawing?.cancel()
             drawing = scope.launch {
                 val now = stored(app)
-                val backend = (app as SquareApplication).preferences.backend.value
-                val playlists = app.widgetPlaylists.recent(backend).take(PLAYLIST_SLOTS)
                 val density = app.resources.displayMetrics.density
                 val cover = now?.artworkUri?.let { load(app, it, 512) }
-                val covers = playlists.map { entry -> entry.artworkUrl?.let { load(app, it, 192) } }
-                ids.forEach { id ->
-                    val options = manager.getAppWidgetOptions(id)
-                    val views = build(app, options, now, cover, playlists, covers, density)
+                if (ids.isNotEmpty()) {
+                    val backend = (app as SquareApplication).preferences.backend.value
+                    val playlists = app.widgetPlaylists.recent(backend).take(PLAYLIST_SLOTS)
+                    val covers = playlists.map { entry -> entry.artworkUrl?.let { load(app, it, 192) } }
+                    ids.forEach { id ->
+                        val options = manager.getAppWidgetOptions(id)
+                        val views = build(app, options, now, cover, playlists, covers, density)
+                        runCatching { manager.updateAppWidget(id, views) }
+                    }
+                }
+                comfort.forEach { (kind, id) ->
+                    val views = ComfortWidget.build(app, kind, manager.getAppWidgetOptions(id), now, cover, density)
                     runCatching { manager.updateAppWidget(id, views) }
                 }
             }
@@ -153,7 +206,16 @@ open class SquareWidget : AppWidgetProvider() {
         private fun stored(context: Context): NowPlaying? {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val title = prefs.getString("title", null)?.takeIf { it.isNotBlank() } ?: return null
-            return NowPlaying(title, prefs.getString("artist", "").orEmpty(), prefs.getString("artwork", null), prefs.getBoolean("playing", false))
+            return NowPlaying(
+                title = title,
+                artist = prefs.getString("artist", "").orEmpty(),
+                artworkUri = prefs.getString("artwork", null),
+                playing = prefs.getBoolean("playing", false),
+                positionMs = prefs.getLong("position", 0),
+                durationMs = prefs.getLong("duration", 0),
+                shuffle = prefs.getBoolean("shuffle", false),
+                repeat = prefs.getInt("repeat", Player.REPEAT_MODE_OFF),
+            )
         }
 
         private suspend fun load(context: Context, data: String, size: Int): Bitmap? = runCatching {
@@ -227,10 +289,13 @@ open class SquareWidget : AppWidgetProvider() {
             // Drawn at a size the launcher can hold: widgets share a bitmap
             // budget, and the blur loses nothing to the scaling.
             val scale = minOf(density, MAX_PANEL_PX / maxOf(widthDp, heightDp).toFloat())
-            val panel = WidgetGlass.panel(
-                cover, (widthDp * scale).toInt(), (heightDp * scale).toInt(), CORNER_DP * scale, scale,
+            views.setImageViewBitmap(
+                R.id.widget_glass,
+                glass(
+                    cover, now?.artworkUri,
+                    (widthDp * scale).toInt(), (heightDp * scale).toInt(), CORNER_DP * scale, scale,
+                ),
             )
-            views.setImageViewBitmap(R.id.widget_glass, panel)
 
             views.setTextViewText(R.id.widget_title, now?.title ?: context.getString(R.string.widget_nothing_playing))
             views.setTextViewText(R.id.widget_artist, now?.artist.orEmpty())
@@ -283,7 +348,33 @@ open class SquareWidget : AppWidgetProvider() {
             return views
         }
 
-        private fun openApp(context: Context, player: Boolean): PendingIntent {
+        /**
+         * The glass under a widget, kept between draws.
+         *
+         * The widgets are drawn again every second while a song plays, so that
+         * the line it has reached moves with it; the glass is a blur of the
+         * cover, and blurring it again for every one of those seconds is work
+         * the launcher would feel. It changes only with the song or the size.
+         */
+        internal fun glass(
+            cover: Bitmap?,
+            artwork: String?,
+            width: Int,
+            height: Int,
+            radius: Float,
+            density: Float,
+        ): Bitmap {
+            val key = "${artwork ?: "-"}|$width|$height|${radius.toInt()}"
+            glassCache[key]?.let { return it }
+            if (glassCache.size >= GLASS_CACHE) glassCache.clear()
+            return WidgetGlass.panel(cover, width, height, radius, density).also { glassCache[key] = it }
+        }
+
+        /** What the widgets are drawn with, kept; see [glass]. */
+        private val glassCache = LinkedHashMap<String, Bitmap>()
+        private const val GLASS_CACHE = 8
+
+        internal fun openApp(context: Context, player: Boolean): PendingIntent {
             val intent = Intent(context, MainActivity::class.java)
                 .setAction(if (player) ACTION_OPEN_PLAYER else Intent.ACTION_MAIN)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -307,9 +398,13 @@ open class SquareWidget : AppWidgetProvider() {
         }
 
         private fun control(context: Context, action: String): PendingIntent =
+            control(context, SquareWidget::class.java, action)
+
+        /** A press from a widget of [receiver]'s, sent back to it. */
+        internal fun control(context: Context, receiver: Class<*>, action: String): PendingIntent =
             PendingIntent.getBroadcast(
                 context, action.hashCode(),
-                Intent(context, SquareWidget::class.java).setAction(action),
+                Intent(context, receiver).setAction(action),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
 

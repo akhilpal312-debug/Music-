@@ -1,3 +1,23 @@
+## What's new in 1.1.0
+
+- **Four widgets, one for each size of home screen.** Comfort Mini, a capsule
+  at two by one with the cover and a waveform that fills as the song plays;
+  Comfort Classic at two by two, the cover above the song and shuffle, previous,
+  play, next and repeat under it; Comfort Wide at four by two, the record on a
+  turntable with the tonearm over it and the time either side; and Comfort Vinyl
+  at two by two, the record alone with its three controls. All four are drawn
+  with the app's own glass, over a blur of the cover playing.
+- **They are the player, not a picture of it.** Every button goes to the same
+  playback service the app does: play and pause, previous and next, and, in
+  Comfort Classic, shuffle and repeat — whose state the widget shows back,
+  repeat lit differently for one song or the whole queue.
+- **The line moves.** The song, the artist, how far into it the song has got,
+  how long it runs and what the queue is set to are read from the service once
+  a second, so a widget is never showing the song before last. What it shows is
+  kept on disk, so a widget added while the app is closed draws the last song.
+- **Long titles keep their room.** Mini, Classic and Vinyl are drawn from the
+  size the launcher reports and redrawn when they are resized.
+
 ## What's new in 1.0.0
 
 - **Comfort has its own identity now.** The app ships as `com.akhil.comfort`

@@ -648,6 +648,12 @@
     <string name="recap_partial_youtube">Includes what you play in Comfort and, while Comfort is open, your YouTube Music history. Plays from other apps and devices are approximate: YouTube does not say when, only the day.</string>
     <string name="widget_description">Now playing, its controls and your recent playlists</string>
     <string name="widget_nothing_playing">Nothing playing</string>
+    <string name="widget_mini_description">A slim bar: the cover, the song and play</string>
+    <string name="widget_classic_description">The cover, the song, and its controls</string>
+    <string name="widget_wide_description">The record turning, the song and its time</string>
+    <string name="widget_vinyl_description">The record and its controls</string>
+    <string name="widget_repeat_all">Repeat all</string>
+    <string name="widget_repeat_one">Repeat one</string>
     <string name="widget_open_app">Open Comfort</string>
     <string name="animated_cover_source">Source</string>
     <string name="animated_cover_spotify">Spotify (Canvas)</string>
