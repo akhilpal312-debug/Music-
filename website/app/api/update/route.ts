@@ -32,7 +32,7 @@ export function GET() {
        */
       minimumSupportedVersion: 1,
       mandatory: false,
-      releaseNotes: `${site.name} ${apk.versionName} — the first release under the app's own package, ${apk.packageId}.`,
+      releaseNotes: `${site.name} ${apk.versionName} — four home-screen widgets: Mini, Classic, Wide and Vinyl, with the song, its controls and the line it has reached.`,
       downloadUrl: `${site.url}${apk.path}`,
       sizeBytes: apk.sizeBytes,
       sha256: apk.sha256,
