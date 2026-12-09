@@ -32,7 +32,7 @@ export function GET() {
        */
       minimumSupportedVersion: 1,
       mandatory: false,
-      releaseNotes: `${site.name} ${apk.versionName} — the player's cover is a stack of cards now: the playing sleeve in the middle, the tracks either side of it tucked behind, and a drag across them turns to the next one and plays it. The home page's hero card and the five widgets are unchanged.`,
+      releaseNotes: `${site.name} ${apk.versionName} — the Radio page is rebuilt: Spotify's own mixes under their own headings, then a station for every artist you play, in two columns of portrait cards with a See all pill on each section. Three more lyric sources join the five: SimpMusic, Lastwave and LiriQo, with their own credits.`, 
       downloadUrl: `${site.url}${apk.path}`,
       sizeBytes: apk.sizeBytes,
       sha256: apk.sha256,
