@@ -32,11 +32,11 @@ export function GET() {
        */
       minimumSupportedVersion: 1,
       mandatory: false,
-      releaseNotes: `${site.name} ${apk.versionName} — a hero card at the top of the home page: the record that is playing blown up and softened across the card, the greeting over it, and one Play that starts or pauses the same session as the bar below. Five home-screen widgets, and the sign-in tutorial in the settings, are unchanged.`,
+      releaseNotes: `${site.name} ${apk.versionName} — the player's cover is a stack of cards now: the playing sleeve in the middle, the tracks either side of it tucked behind, and a drag across them turns to the next one and plays it. The home page's hero card and the five widgets are unchanged.`,
       downloadUrl: `${site.url}${apk.path}`,
       sizeBytes: apk.sizeBytes,
       sha256: apk.sha256,
-      releaseDate: "2026-12-08",
+      releaseDate: "2026-12-09",
       releaseDateLabel: apk.releaseDate,
       /**
        * Google Play builds are delivered by Play itself, through the in-app
