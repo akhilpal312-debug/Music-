@@ -275,33 +275,54 @@ val fetchBungee by tasks.registering {
     // configuration cache refuses to serialize.
     val target = rootProject.file("native-dsp/bungee")
     val marker = target.resolve("bungee/Bungee.h")
+    // Bungee's FFT (pffft) is a submodule that lives on Bitbucket, and that
+    // workspace has been taken down: the clone answers 403, the submodule
+    // aborts, and no release is built at all. Its six files are in this
+    // repository instead and copied in after the clone, so the build no longer
+    // asks a host that no longer answers. The other two submodules are still
+    // fetched from their own hosts, which are up.
+    val pffft = rootProject.file("native-dsp/pffft")
+    val pffftMarker = target.resolve("submodules/pffft/pffft.c")
     val tag = bungeeTag
     val tries = 3
     val retryMs = 5_000L
     outputs.dir(target)
 
     doLast {
-        if (marker.exists()) return@doLast
+        if (marker.exists() && pffftMarker.exists()) return@doLast
 
         // git's own words kept and put in the failure. Inherited, they went to
         // a daemon's output that CI never shows, and a release failed on
         // "could not clone" with nothing to say which host refused. Tried a
-        // few times: the submodules come from three different hosts, and any
-        // one of them having a bad minute was a failed release.
+        // few times: the hosts are three different ones, and any one of them
+        // having a bad minute was a failed release.
         var output = ""
         repeat(tries) { attempt ->
             target.deleteRecursively()
             target.parentFile.mkdirs()
-            val process = ProcessBuilder(
+            var clone = ProcessBuilder(
                 "git", "clone",
                 "--depth", "1",
                 "--branch", tag,
-                "--recurse-submodules", "--shallow-submodules",
                 "https://github.com/bungee-audio-stretch/bungee.git",
                 target.absolutePath,
             ).redirectErrorStream(true).start()
-            output = process.inputStream.bufferedReader().readText()
-            if (process.waitFor() == 0 && marker.exists()) return@doLast
+            output = clone.inputStream.bufferedReader().readText()
+            var ok = clone.waitFor() == 0 && marker.exists()
+            if (ok) {
+                clone = ProcessBuilder(
+                    "git", "-C", target.absolutePath, "submodule", "update",
+                    "--init", "--depth", "1",
+                    "submodules/cxxopts", "submodules/eigen",
+                ).redirectErrorStream(true).start()
+                output += clone.inputStream.bufferedReader().readText()
+                ok = clone.waitFor() == 0
+            }
+            if (ok) {
+                pffft.copyRecursively(target.resolve("submodules/pffft"), overwrite = true)
+                ok = marker.exists() && pffftMarker.exists()
+            }
+            if (ok) return@doLast
             logger.warn("Bungee clone attempt ${attempt + 1} of $tries failed:\n$output")
             if (attempt < tries - 1) Thread.sleep(retryMs * (attempt + 1))
         }
