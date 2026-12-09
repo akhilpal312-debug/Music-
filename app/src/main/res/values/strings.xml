@@ -82,6 +82,12 @@
     <string name="good_morning">Good morning</string>
     <string name="good_afternoon">Good afternoon</string>
     <string name="good_evening">Good evening</string>
+    <!-- Under the app's name in the home header. -->
+    <string name="home_tagline">Music, in your own atmosphere.</string>
+    <!-- The line under the listener's name on the card at the top of the page. -->
+    <string name="hero_prompt">Let\'s play something amazing today…</string>
+    <!-- The card's name line when the account has no name to show. -->
+    <string name="hero_there">there</string>
     <string name="feed_all">Everything</string>
     <string name="feed_for_you">For you</string>
     <string name="feed_discover">Discover</string>
@@ -500,6 +506,11 @@
     <string name="latest_release">Latest Release</string>
     <string name="top_songs">Top Songs</string>
     <string name="stations_for_you">Stations for you</string>
+    <!-- The small line over a radio section's name. -->
+    <string name="radio_moods">Moods &amp; moments</string>
+    <!-- The round button at the top of the radio page. -->
+    <string name="radio_surprise">Start a station</string>
+    <string name="see_all">See all</string>
     <string name="made_for_you">Made for you</string>
     <string name="new_releases_title">New releases</string>
     <string name="nothing_here">Nothing here yet</string>

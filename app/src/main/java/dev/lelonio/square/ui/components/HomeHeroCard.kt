@@ -1,12 +1,7 @@
 package dev.lelonio.square.ui.components
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -19,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -46,33 +40,27 @@ import dev.lelonio.square.ui.glass.pressable
 import dev.lelonio.square.ui.theme.softShadow
 
 /**
- * What is playing, as the first thing on the home page.
+ * The greeting card at the top of the home page.
  *
- * The reference the brief carries is not another row of covers: it is one card,
- * the record's own colours blown up past the point of being a picture, the
- * greeting over them, and a single way to start the music. Three things, and
- * the card is nothing else.
+ * The reference is one wide card: the hour, the listener's own name set large
+ * beside a sparkle, a soft line inviting them to start something, and one Play
+ * pill. Nothing on the card is a list.
  *
- * The background is the current artwork decoded small and drawn across the whole
- * card — see [Artwork]'s `decodeSize`, which is the same softening the release
- * cards use, and for the same reason: Spotify serves 640px and no more, so a
- * full-width card would upscale it anyway. Decoding it at [WASH_PX] and letting
- * the draw enlarge it means the enlargement is the effect rather than a fault,
- * and it costs a thumbnail of memory. `Modifier.blur` was not used: it renders
- * into a layer of its own that is not bound by the card's clip, and on this same
- * card shape it painted a black rectangle past the rounded corners.
+ * Behind it is the record's own colours, decoded at [WASH_PX] and enlarged, so
+ * the picture is soft by construction rather than by a blur pass — see the note
+ * on [Artwork]'s `decodeSize`. A sideways gradient sits over it: dark under the
+ * words on the left, clear on the right so the wash still reads as a picture.
  *
- * A track change cross-fades the whole picture rather than cutting to the next
- * one, and the title with it. The card's own size never changes, so a new song
- * arrives in place.
+ * A track change cross-fades the wash instead of cutting to the next one.
  */
 @Composable
 fun HomeHeroCard(
-    /** "Good evening, Akhil" — the hour, and whose hour it is. */
+    /** "Good evening" — the hour, without a name after it. */
     greeting: String,
+    /** The listener's first name, set large under the greeting. */
+    name: String,
     artworkUrl: String?,
     title: String,
-    subtitle: String,
     /** Whether the player is playing (or is about to), rather than paused. */
     playing: Boolean,
     modifier: Modifier = Modifier,
@@ -114,117 +102,101 @@ fun HomeHeroCard(
                     crossfadeMs = 0,
                     fallback = false,
                 )
-                // Legibility, and the cinematic falloff: the picture stays
-                // readable at the top and gives the greeting and the controls
-                // a dark foot to sit on.
+                // Legibility: the words sit on the left third, so the shade is
+                // there and the right of the card is left to the picture.
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.horizontalGradient(
+                                0f to Color.Black.copy(alpha = 0.52f),
+                                0.62f to Color.Black.copy(alpha = 0.18f),
+                                1f to Color.Black.copy(alpha = 0.04f),
+                            ),
+                        ),
+                )
+                // A little darkening at the foot, which is what seats the card
+                // on the page instead of letting the picture run out of it.
                 Box(
                     Modifier
                         .matchParentSize()
                         .background(
                             Brush.verticalGradient(
-                                0f to Color.Black.copy(alpha = 0.16f),
-                                0.42f to Color.Black.copy(alpha = 0.30f),
-                                1f to Color.Black.copy(alpha = 0.76f),
+                                0f to Color.Transparent,
+                                1f to Color.Black.copy(alpha = 0.34f),
                             ),
                         ),
                 )
             }
         }
 
-        Column(Modifier.fillMaxSize().padding(20.dp)) {
+        Column(Modifier.fillMaxSize().padding(22.dp)) {
             Text(
                 greeting,
                 style = MaterialTheme.typography.titleMedium,
-                color = Color.White.copy(alpha = 0.84f),
+                color = Color.White.copy(alpha = 0.86f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(top = 2.dp),
+            ) {
+                Text(
+                    name,
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Text(
+                    " ✨",
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+            }
+            Text(
+                stringResource(R.string.hero_prompt),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.72f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 6.dp),
+            )
             Spacer(Modifier.weight(1f))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Crossfade(
-                    targetState = artworkUrl,
-                    animationSpec = tween(ART_MS),
-                    label = "heroThumb",
-                ) { art ->
-                    Artwork(
-                        url = art,
-                        title = title,
-                        modifier = Modifier
-                            .size(THUMB)
-                            .softShadow(RoundedCornerShape(14.dp), elevation = 12.dp),
-                        corner = 14.dp,
-                        decodeSize = THUMB,
-                        fallback = false,
+            // One control, and the only bright thing on the card: a pane of
+            // light glass rather than a filled accent, so it belongs to the
+            // same material as the bars.
+            Row(
+                Modifier
+                    .clip(PLAY_SHAPE)
+                    .background(Color.White.copy(alpha = 0.20f))
+                    .border(1.dp, Color.White.copy(alpha = 0.34f), PLAY_SHAPE)
+                    .pressable(onPlay, shape = PLAY_SHAPE, pressedScale = 0.95f)
+                    .padding(horizontal = 22.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (buffering) {
+                    CircularProgressIndicator(
+                        color = Color.White.copy(alpha = 0.9f),
+                        strokeWidth = 1.5.dp,
+                        modifier = Modifier.size(16.dp),
                     )
-                }
-                Spacer(Modifier.width(14.dp))
-                // The song, arriving with its own cover: one half of the card
-                // changing without the other read as two events.
-                AnimatedContent(
-                    targetState = title to subtitle,
-                    transitionSpec = {
-                        (
-                            fadeIn(tween(TEXT_MS)) +
-                                slideInVertically(tween(TEXT_MS + 60)) { it / 5 }
-                            ).togetherWith(fadeOut(tween(140)))
-                    },
-                    modifier = Modifier.weight(1f),
-                    label = "heroTrack",
-                ) { line ->
-                    Column(Modifier.fillMaxWidth()) {
-                        Text(
-                            line.first,
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            line.second,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.72f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(top = 2.dp),
-                        )
-                    }
-                }
-                Spacer(Modifier.width(12.dp))
-                // White on the record's own colours, the one bright thing on
-                // the card, and the only control it has.
-                Box(
-                    Modifier
-                        .size(PLAY_SIZE)
-                        .clip(CircleShape)
-                        .background(
-                            Brush.verticalGradient(
-                                0f to Color.White,
-                                1f to Color.White.copy(alpha = 0.86f),
-                            ),
-                        )
-                        .border(1.dp, Color.White.copy(alpha = 0.5f), CircleShape)
-                        .pressable(onPlay, shape = CircleShape, pressedScale = 0.90f),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (buffering) {
-                        // The ring the full player and the bar both draw: a
-                        // tap that is still fetching is not a tap that missed.
-                        CircularProgressIndicator(
-                            color = Color.Black.copy(alpha = 0.55f),
-                            strokeWidth = 1.5.dp,
-                            modifier = Modifier.size(22.dp),
-                        )
-                    } else {
-                        Icon(
-                            if (playing) PhosphorIcons.Fill.Pause else PhosphorIcons.Fill.Play,
-                            contentDescription = stringResource(
-                                if (playing) R.string.pause else R.string.play,
-                            ),
-                            tint = Color.Black,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
+                } else {
+                    Text(
+                        stringResource(if (playing) R.string.pause else R.string.play),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        if (playing) PhosphorIcons.Fill.Pause else PhosphorIcons.Fill.Play,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp),
+                    )
                 }
             }
         }
@@ -240,16 +212,12 @@ data class HomeHero(
     val buffering: Boolean = false,
 )
 
-/** Tall enough for the greeting and the row to breathe, short enough to stay a card. */
-private val HERO_HEIGHT = 188.dp
+/** Tall enough for three lines of welcome, the invitation and the pill. */
+private val HERO_HEIGHT = 216.dp
 
 private val HERO_CORNER = 30.dp
 
-/** The cover's own size in the row. */
-private val THUMB = 56.dp
-
-/** Big enough to find with a thumb on a card that scrolls. */
-private val PLAY_SIZE = 56.dp
+private val PLAY_SHAPE = RoundedCornerShape(50)
 
 /** The wash is decoded at this size and drawn across the card. */
 private val WASH_PX = 34.dp
@@ -259,6 +227,3 @@ private const val WASH_ZOOM = 1.2f
 
 /** Slow enough to read as the room changing around the song rather than a cut. */
 private const val ART_MS = 620
-
-/** The song's own lines, a touch quicker than the picture behind them. */
-private const val TEXT_MS = 380

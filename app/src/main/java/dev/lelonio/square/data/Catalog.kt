@@ -151,6 +151,8 @@ data class Lyrics(
 @Serializable
 data class LyricsCredit(
     val provider: String,
+    /** Where the provider's own page is, where its terms ask for a link. */
+    val providerUrl: String? = null,
     val uploader: String? = null,
     val uploaderUrl: String? = null,
     val maker: String? = null,

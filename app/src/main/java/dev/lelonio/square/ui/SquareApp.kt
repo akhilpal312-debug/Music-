@@ -1797,6 +1797,11 @@ fun SquareApp(
                                         navController.navigate(Routes.PLAYLIST) { launchSingleTop = true }
                                     }
                                 },
+                                onOpenSearch = {
+                                    if (navController.currentDestination?.route != Routes.SEARCH) {
+                                        navController.navigate(Routes.SEARCH) { launchSingleTop = true }
+                                    }
+                                },
                                 backdrop = artBackdrop,
                                 youtubeMode =
                                     backend == dev.lelonio.square.backend.BackendId.YOUTUBE_MUSIC,
@@ -1998,6 +2003,7 @@ fun SquareApp(
                                 shelvesLoading = browseLoading,
                                 loading = feed.loading,
                                 contentPadding = listPadding,
+                                backdrop = artBackdrop,
                                 onOpenMix = { mix ->
                                     viewModel.openContext(mix.uri, mix.name, mix.artworkUrl)
                                     if (navController.currentDestination?.route != Routes.PLAYLIST) {

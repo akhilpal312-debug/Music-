@@ -1,21 +1,23 @@
 package dev.lelonio.square.ui.browse
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items as rowItems
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,26 +26,43 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.adamglin.PhosphorIcons
 import com.adamglin.phosphoricons.Fill
 import com.adamglin.phosphoricons.fill.Broadcast
+import com.adamglin.phosphoricons.fill.MicrophoneStage
+import com.adamglin.phosphoricons.fill.Play
+import com.adamglin.phosphoricons.fill.Waveform
 import dev.Akhil.comfort.R
 import dev.lelonio.square.data.CatalogTrack
 import dev.lelonio.square.ui.components.Artwork
+import dev.lelonio.square.ui.glass.LiquidButton
+import dev.lelonio.square.ui.glass.backdrop.Backdrop
 import dev.lelonio.square.ui.glass.pressable
+import dev.lelonio.square.ui.theme.Ink
 import dev.lelonio.square.ui.theme.InkDim
+import dev.lelonio.square.ui.theme.InstrumentSerif
+import dev.lelonio.square.ui.theme.softShadow
+import kotlin.random.Random
 
 /**
  * Radio: one station per artist the account actually listens to.
@@ -57,6 +76,12 @@ import dev.lelonio.square.ui.theme.InkDim
  *
  * One card per artist for that reason: seeds are taken from the account's most
  * played songs, and those repeat the same names over and over.
+ *
+ * Laid out the way the reference lays it out: a section is a small spaced
+ * strap, its name in the display face beside a See all, and then a grid of
+ * picture cards — cover, a pane along the foot with the name and what it is,
+ * a mark in one corner and a play in the other. The cards are the same on both
+ * halves of the page; only what is written on them differs.
  */
 @Composable
 fun RadioScreen(
@@ -78,6 +103,8 @@ fun RadioScreen(
     onOpen: (CatalogTrack) -> Unit,
     /** Opens one of Spotify's own, which is a context rather than a seed. */
     onOpenMix: (dev.lelonio.square.data.CatalogPlaylist) -> Unit,
+    /** The layer the glass in the header refracts; see the note in SquareApp. */
+    backdrop: Backdrop,
 ) {
     if (seeds.isEmpty() && shelves.isEmpty() && !shelvesLoading) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -96,6 +123,19 @@ fun RadioScreen(
         return
     }
 
+    // Which shelf is showing everything instead of its first four. One at a
+    // time: two open sections make a page that is mostly a long scroll of
+    // covers, and the reader who opened the second has finished with the first.
+    var expandedShelf by rememberSaveable { mutableStateOf<String?>(null) }
+
+    // Read here rather than inside the grid: the grid's builder is not a
+    // composable scope, and these labels are plain strings by the time a card
+    // gets one.
+    val strap = stringResource(R.string.radio_moods)
+    val radioLabel = stringResource(R.string.radio)
+    val stationsTitle = stringResource(R.string.stations_for_you)
+    val playlistLabel = stringResource(R.string.playlist)
+
     LazyVerticalGrid(
         // As many as fit: two on a phone held upright, five or six on its side,
         // where two filled the screen with a pair of tiles taller than it.
@@ -107,7 +147,7 @@ fun RadioScreen(
             bottom = contentPadding.calculateBottomPadding(),
         ),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // Where every main tab's heading is (see TabHeader), out of the
         // grid's own 16 to the page's edge.
@@ -126,6 +166,30 @@ fun RadioScreen(
                         layout(constraints.maxWidth, placeable.height) { placeable.place(-bleed, 0) }
                     }
                     .padding(bottom = 6.dp),
+                // The reference's one round control at the top of the page. It
+                // starts a station the listener did not pick, which is what a
+                // radio does; with no seeds yet there is nothing to start, so
+                // it is not drawn at all.
+                trailing = if (seeds.isEmpty()) null else {
+                    {
+                        LiquidButton(
+                            onClick = {
+                                seeds.randomOrNull(Random.Default)?.let(onOpen)
+                            },
+                            backdrop = backdrop,
+                            modifier = Modifier.size(46.dp),
+                            contentHeight = 46.dp,
+                            contentPadding = 0.dp,
+                        ) {
+                            Icon(
+                                PhosphorIcons.Fill.Waveform,
+                                contentDescription = stringResource(R.string.radio_surprise),
+                                tint = Ink,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                },
             )
         }
 
@@ -149,23 +213,36 @@ fun RadioScreen(
             .distinctBy { it.title.lowercase() }
 
         uniqueShelves.forEachIndexed { shelfIndex, shelf ->
+            val mixes = shelf.items
+                .filter { it.uri.isNotBlank() }
+                .distinctBy { it.uri }
+            val expanded = expandedShelf == shelf.title
+            val shown = if (expanded) mixes else mixes.take(COLLAPSED_CARDS)
+
             item(key = "shelf_${shelfIndex}_${shelf.title}", span = { GridItemSpan(maxLineSpan) }) {
-                Text(
-                    shelf.title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(bottom = 2.dp),
+                SectionHeading(
+                    strap = strap,
+                    title = shelf.title,
+                    expanded = expanded,
+                    // Nothing to open out when everything is already there.
+                    onSeeAll = if (mixes.size > COLLAPSED_CARDS) {
+                        { expandedShelf = if (expanded) null else shelf.title }
+                    } else {
+                        null
+                    },
+                    backdrop = backdrop,
                 )
             }
-            item(key = "row_${shelfIndex}_${shelf.title}", span = { GridItemSpan(maxLineSpan) }) {
-                val uniqueMixes = shelf.items
-                    .filter { it.uri.isNotBlank() }
-                    .distinctBy { it.uri }
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    rowItems(uniqueMixes, key = { it.uri }) { mix ->
-                        MixTile(mix) { onOpenMix(mix) }
-                    }
-                }
+            items(shown, key = { it.uri }) { mix ->
+                RadioCard(
+                    artworkUrl = mix.artworkUrl,
+                    title = mix.name,
+                    // What the tile is, in the reference's one word under the
+                    // name.
+                    kind = playlistLabel,
+                    badge = PhosphorIcons.Fill.MicrophoneStage,
+                    onOpen = { onOpenMix(mix) },
+                )
             }
         }
 
@@ -174,135 +251,243 @@ fun RadioScreen(
             .distinctBy { it.uri }
 
         if (uniqueSeeds.isNotEmpty()) {
+            val stationsExpanded = expandedShelf == STATIONS_KEY
+            val shown = if (stationsExpanded) uniqueSeeds else uniqueSeeds.take(COLLAPSED_CARDS)
             item(key = "stations_title", span = { GridItemSpan(maxLineSpan) }) {
-                Text(
-                    stringResource(R.string.stations_for_you),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(top = 18.dp, bottom = 2.dp),
+                SectionHeading(
+                    strap = radioLabel,
+                    title = stationsTitle,
+                    expanded = stationsExpanded,
+                    onSeeAll = if (uniqueSeeds.size > COLLAPSED_CARDS) {
+                        { expandedShelf = if (stationsExpanded) null else STATIONS_KEY }
+                    } else {
+                        null
+                    },
+                    backdrop = backdrop,
                 )
             }
 
-            items(uniqueSeeds, key = { it.uri }) { seed ->
-                StationTile(seed) { onOpen(seed) }
+            items(shown, key = { it.uri }) { seed ->
+                RadioCard(
+                    artworkUrl = seed.artworkUrl,
+                    title = seed.artist,
+                    kind = seed.name,
+                    badge = PhosphorIcons.Fill.Broadcast,
+                    onOpen = { onOpen(seed) },
+                )
             }
         }
     }
 }
 
+/** How many cards a section shows before See all. */
+private const val COLLAPSED_CARDS = 4
+
 /** How many outlines stand in for the rows that are coming. */
 private const val SKELETON_ROWS = 2
 
+/** The station section's key in the open-shelf state. */
+private const val STATIONS_KEY = "stations"
+
 /**
- * One of Spotify's own mixes, in a row rather than in the grid.
+ * A section's two lines and its one control.
  *
- * Smaller than a station tile and named under the cover instead of over it:
- * these arrive with names their covers already carry — "Daily Mix 1", "Radio di
- * Madame" — and printing the name twice over the artwork is how a page of tiles
- * turns into a page of labels.
+ * The strap is small, spaced and quiet; the name is the display face, which is
+ * what the reference sets it in. The See all is a pane of glass rather than a
+ * link: it is the only thing on the line that can be pressed.
  */
 @Composable
-private fun MixTile(
-    mix: dev.lelonio.square.data.CatalogPlaylist,
-    onClick: () -> Unit,
+private fun SectionHeading(
+    strap: String,
+    title: String,
+    expanded: Boolean,
+    onSeeAll: (() -> Unit)?,
+    backdrop: Backdrop,
 ) {
-    Column(
-        Modifier
-            .width(146.dp)
-            .pressable(onClick, pressedScale = 0.97f),
-    ) {
-        Artwork(
-            url = mix.artworkUrl,
-            title = mix.name,
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f),
-            corner = 12.dp,
-            decodeSize = 146.dp,
-        )
-        Text(
-            mix.name,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 8.dp),
-        )
+    Column(Modifier.padding(top = 20.dp, bottom = 6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // The small upright mark the reference puts before the strap.
+            Box(
+                Modifier
+                    .width(3.dp)
+                    .height(13.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(Ink.copy(alpha = 0.55f)),
+            )
+            Spacer(Modifier.width(9.dp))
+            Text(
+                strap.uppercase(),
+                style = MaterialTheme.typography.labelMedium,
+                letterSpacing = 1.6.sp,
+                color = InkDim,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                title,
+                style = TextStyle(
+                    fontFamily = InstrumentSerif,
+                    fontSize = 30.sp,
+                    lineHeight = 34.sp,
+                    platformStyle = PlatformTextStyle(includeFontPadding = false),
+                ),
+                color = Ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (onSeeAll != null) {
+                LiquidButton(
+                    onClick = onSeeAll,
+                    backdrop = backdrop,
+                    contentHeight = 36.dp,
+                    contentPadding = 14.dp,
+                    modifier = Modifier.padding(start = 12.dp),
+                ) {
+                    Text(
+                        stringResource(if (expanded) R.string.show_less else R.string.see_all),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = Ink,
+                    )
+                    Icon(
+                        PhosphorIcons.Fill.Play,
+                        contentDescription = null,
+                        tint = Ink,
+                        modifier = Modifier.padding(start = 6.dp).size(11.dp),
+                    )
+                }
+            }
+        }
     }
 }
 
 /**
- * A station, drawn as the thing it plays rather than as a list icon.
+ * One station or mix, drawn as a picture with its name on a pane over the foot.
  *
- * The cover of the song it grew from, darkened, with the artist's name over it:
- * a grid of identical broadcast glyphs would be unreadable, and the cover is
- * what makes one station recognisable at a glance.
+ * The pane is what makes the card readable over any cover: the artwork is a
+ * photograph from any album in the catalogue, and half of them are too light
+ * for white type. Its top edge is a line of light, so the pane reads as glass
+ * laid on the picture rather than as a gradient that happens to be there.
  */
 @Composable
-private fun StationTile(seed: CatalogTrack, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+private fun RadioCard(
+    artworkUrl: String?,
+    title: String,
+    kind: String,
+    badge: ImageVector,
+    onOpen: () -> Unit,
+) {
+    val shape = RoundedCornerShape(CARD_CORNER)
     Box(
         Modifier
             .fillMaxWidth()
-            .aspectRatio(1f)
+            .aspectRatio(CARD_RATIO)
+            .softShadow(shape, elevation = 20.dp, spot = 0.45f)
             .clip(shape)
-            .pressable(onClick, shape = shape, pressedScale = 0.97f),
+            .background(Color.Black)
+            .pressable(onOpen, shape = shape, pressedScale = 0.97f),
     ) {
         Artwork(
-            url = seed.artworkUrl,
-            title = seed.artist,
+            url = artworkUrl,
+            title = title,
             modifier = Modifier.fillMaxSize(),
             corner = 0.dp,
+            decodeSize = 300.dp,
         )
-
+        // The picture stays legible at the top and gives the name a dark foot.
         Box(
             Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = 0.15f),
-                        0.45f to Color.Black.copy(alpha = 0.45f),
-                        1f to Color.Black.copy(alpha = 0.8f),
+                        0f to Color.Black.copy(alpha = 0.10f),
+                        0.55f to Color.Black.copy(alpha = 0.14f),
+                        1f to Color.Black.copy(alpha = 0.62f),
                     ),
                 ),
         )
 
+        // The mark in the corner: what kind of thing this card is.
         Box(
             Modifier
                 .align(Alignment.TopStart)
                 .padding(10.dp)
-                .size(28.dp)
+                .size(30.dp)
                 .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.18f)),
+                .background(Color.Black.copy(alpha = 0.34f))
+                .border(1.dp, Color.White.copy(alpha = 0.22f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                PhosphorIcons.Fill.Broadcast,
+                badge,
                 contentDescription = null,
                 tint = Color.White,
                 modifier = Modifier.size(15.dp),
             )
         }
 
+        // The name's pane, laid across the foot of the picture.
         Column(
             Modifier
                 .align(Alignment.BottomStart)
-                .padding(12.dp),
+                .fillMaxWidth()
+                .background(Color.Black.copy(alpha = 0.30f))
+                .border(
+                    width = 0.5.dp,
+                    color = Color.White.copy(alpha = 0.16f),
+                )
+                .padding(start = 12.dp, end = 56.dp, top = 9.dp, bottom = 10.dp),
         ) {
             Text(
-                stringResource(R.string.radio_of, seed.artist),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
+                title,
+                style = TextStyle(
+                    fontFamily = InstrumentSerif,
+                    fontSize = 20.sp,
+                    lineHeight = 22.sp,
+                    platformStyle = PlatformTextStyle(includeFontPadding = false),
+                ),
                 color = Color.White,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                seed.name,
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.7f),
+                kind,
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White.copy(alpha = 0.72f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+
+        // The play the reference gives every card, in its foot's corner.
+        Box(
+            Modifier
+                .align(Alignment.BottomEnd)
+                .padding(10.dp)
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.22f))
+                .border(1.dp, Color.White.copy(alpha = 0.38f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                PhosphorIcons.Fill.Play,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(14.dp),
             )
         }
     }
 }
+
+/** A portrait card, as the reference draws them: taller than it is wide. */
+private const val CARD_RATIO = 0.80f
+
+private val CARD_CORNER = 22.dp

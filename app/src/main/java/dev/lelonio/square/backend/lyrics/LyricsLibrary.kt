@@ -28,6 +28,12 @@ enum class LyricsSource(val label: String) {
     NETEASE("NetEase"),
     KUGOU("KuGou"),
     LYRICS_OVH("Lyrics.ovh"),
+    /** SimpMusic's open archive; see SimpMusic. */
+    SIMPMUSIC("SimpMusic"),
+    /** Lastwave's catalogue; see LastWave. */
+    LASTWAVE("Lastwave"),
+    /** LiriQo, which answers with the finest timing its archives have; see LiriQo. */
+    LIRIQO("LiriQo"),
 }
 
 /** The song the words are asked for. */
@@ -98,6 +104,9 @@ object LyricsLibrary {
             listOfNotNull(
                 LyricsSource.AMLL, LyricsSource.SPICY_LYRICS.takeIf { SpicyLyrics.enabled },
                 LyricsSource.APPLE_MUSIC, LyricsSource.BETTER_LYRICS,
+                // The three added after the first five: archives that carry
+                // word timings, asked before the line-timed ones below.
+                LyricsSource.LASTWAVE, LyricsSource.LIRIQO, LyricsSource.SIMPMUSIC,
                 LyricsSource.SPOTIFY, LyricsSource.LRCLIB, LyricsSource.NETEASE,
                 LyricsSource.KUGOU, LyricsSource.LYRICS_OVH,
             )
@@ -106,8 +115,10 @@ object LyricsLibrary {
             // it, or tagged it, meant those (#158).
             listOfNotNull(
                 LyricsSource.LOCAL_FILE.takeIf { LocalLyrics.handles(uri) },
-                LyricsSource.APPLE_MUSIC, LyricsSource.BETTER_LYRICS, LyricsSource.LRCLIB,
-                LyricsSource.NETEASE, LyricsSource.KUGOU, LyricsSource.LYRICS_OVH,
+                LyricsSource.APPLE_MUSIC, LyricsSource.BETTER_LYRICS,
+                LyricsSource.LASTWAVE, LyricsSource.LIRIQO, LyricsSource.SIMPMUSIC,
+                LyricsSource.LRCLIB, LyricsSource.NETEASE, LyricsSource.KUGOU,
+                LyricsSource.LYRICS_OVH,
             )
         }
 
@@ -125,6 +136,11 @@ object LyricsLibrary {
             LyricsSource.NETEASE -> NetEase.lyrics(title, artist, duration)
             LyricsSource.KUGOU -> KuGou.lyrics(title, artist, duration)
             LyricsSource.LYRICS_OVH -> LyricsOvh.lyrics(title, artist, duration)
+            LyricsSource.SIMPMUSIC -> SimpMusic.lyrics(title, artist, duration)
+                ?.copy(credit = SimpMusic.credit)
+            LyricsSource.LASTWAVE -> LastWave.lyrics(title, artist, duration)
+                ?.copy(credit = LastWave.credit)
+            LyricsSource.LIRIQO -> LiriQo.lyrics(title, artist, duration)
         }
     }.getOrNull()?.takeIf { it.lines.isNotEmpty() }?.copy(source = source.name)
 

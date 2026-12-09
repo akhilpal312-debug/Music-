@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -58,6 +59,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.adamglin.phosphoricons.Bold
+import com.adamglin.phosphoricons.Fill
+import com.adamglin.phosphoricons.bold.MagnifyingGlass
+import com.adamglin.phosphoricons.bold.Users
+import com.adamglin.phosphoricons.fill.House
+import com.adamglin.phosphoricons.fill.MicrophoneStage
+import com.adamglin.phosphoricons.fill.Star
+import com.adamglin.phosphoricons.fill.Waveform
+import dev.lelonio.square.ui.glass.shapes.ContinuousCapsule
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.unit.lerp
 import dev.lelonio.square.ui.glass.backdrop.Backdrop
@@ -105,15 +116,20 @@ import java.util.Calendar
  * TabContents.chipOf. There used to be a chip for the library and one for new
  * releases, which were two other tabs of this app said again on this one.
  */
-private enum class Feed(@StringRes val label: Int, val chip: dev.lelonio.square.data.TabContents.Chip?) {
-    ALL(R.string.feed_all, null),
-    FOR_YOU(R.string.feed_for_you, dev.lelonio.square.data.TabContents.Chip.FOR_YOU),
-    ARTISTS(R.string.artists, dev.lelonio.square.data.TabContents.Chip.ARTISTS),
+private enum class Feed(
+    @StringRes val label: Int,
+    val chip: dev.lelonio.square.data.TabContents.Chip?,
+    /** The glyph in the segmented bar; see HomeTabs. */
+    val icon: ImageVector,
+) {
+    ALL(R.string.feed_all, null, PhosphorIcons.Fill.House),
+    FOR_YOU(R.string.feed_for_you, dev.lelonio.square.data.TabContents.Chip.FOR_YOU, PhosphorIcons.Fill.Star),
+    ARTISTS(R.string.artists, dev.lelonio.square.data.TabContents.Chip.ARTISTS, PhosphorIcons.Bold.Users),
     /**
      * Spotify's own podcast page rather than a part of this one: its shows
      * and episodes come from a home of their own, asked for when the chip is.
      */
-    PODCASTS(R.string.podcasts, null),
+    PODCASTS(R.string.podcasts, null, PhosphorIcons.Fill.MicrophoneStage),
 }
 
 /**
@@ -145,6 +161,8 @@ fun HomeScreen(
     feed: MainViewModel.FeedState,
     onOpenItem: (SearchItem) -> Unit,
     onOpenSettings: () -> Unit,
+    /** The round search button in the header, beside the account picture. */
+    onOpenSearch: () -> Unit = {},
     /** Friend activity, for the faces beside the account picture. */
     friends: List<dev.lelonio.square.data.FriendListen> = emptyList(),
     onOpenFriends: () -> Unit = {},
@@ -310,12 +328,13 @@ fun HomeScreen(
             // common, so keeping the old offset drops the new one in the middle
             // of itself.
             //
-            // The greeting the card at the top of the page carries: the hour,
-            // and the first name of whose account it is.
-            val heroGreeting = listOfNotNull(
-                stringResource(greeting()),
-                state.displayName.takeIf { it.isNotBlank() }?.substringBefore(' '),
-            ).joinToString(", ")
+            // The card at the top of the page carries the hour on one line and
+            // the first name of whose account it is on the next; see
+            // HomeHeroCard.
+            val heroGreeting = stringResource(greeting())
+            val heroName = state.displayName.takeIf { it.isNotBlank() }
+                ?.substringBefore(' ')
+                ?: stringResource(R.string.hero_there)
 
             // The first run is skipped, and that is the whole point: an effect
             // keyed on the filter also runs when this screen is composed, which
@@ -350,6 +369,7 @@ fun HomeScreen(
                     chips = chips,
                     showFilters = chips.size > 1,
                     onOpenSettings = onOpenSettings,
+                    onOpenSearch = onOpenSearch,
                     friends = friends,
                     onOpenFriends = onOpenFriends,
                 )
@@ -432,9 +452,9 @@ fun HomeScreen(
                     item(key = "hero", contentType = "hero") {
                         dev.lelonio.square.ui.components.HomeHeroCard(
                             greeting = heroGreeting,
+                            name = heroName,
                             artworkUrl = hero.artworkUrl,
                             title = hero.title,
-                            subtitle = hero.subtitle,
                             playing = hero.playing,
                             buffering = hero.buffering,
                             onPlay = onHeroPlay,
@@ -679,6 +699,8 @@ private fun Header(
     onFilter: (Feed) -> Unit,
     chips: List<Feed> = Feed.entries.toList(),
     onOpenSettings: () -> Unit,
+    /** The other way into search, beside the account picture. */
+    onOpenSearch: () -> Unit = {},
     /** Who the account follows and what they play; empty hides the control. */
     friends: List<dev.lelonio.square.data.FriendListen> = emptyList(),
     onOpenFriends: () -> Unit = {},
@@ -804,6 +826,29 @@ private fun Header(
                             transformOrigin = TransformOrigin(0f, 0.5f)
                         },
                 )
+                // The app's own line, under its own name: what it is for, in
+                // the reference's words. Leaves with the greeting above rather
+                // than shrinking, because it is a sentence and a squashed one
+                // is not worth the pixels.
+                Text(
+                    stringResource(R.string.home_tagline),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = InkDim,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .padding(start = 4.dp, top = 4.dp)
+                        .layout { measurable, constraints ->
+                            val placeable = measurable.measure(constraints)
+                            val height = ((1f - collapse()) * placeable.height).toInt()
+                            layout(placeable.width, height) { placeable.place(0, 0) }
+                        }
+                        .graphicsLayer {
+                            clip = true
+                            alpha = (1f - collapse() * 1.6f).coerceIn(0f, 1f)
+                            transformOrigin = TransformOrigin(0f, 0f)
+                        },
+                )
                 // The greeting used to be drawn here. It lives in the hero
                 // card now — see HomeHeroCard — because it is the card's line
                 // in the reference and not the bar's: two of them on one
@@ -813,9 +858,6 @@ private fun Header(
             // Falls back to the generated cover keyed on the name, which is what
             // every other missing image in the app gets rather than a grey
             // circle.
-            // The way into the settings. They have no tab of their own — see
-            // SettingsScreen — and the account picture is where anyone looks for
-            // them anyway.
             // The people the account follows, as a huddle of faces.
             //
             // Beside the account's own picture because that is what it is about
@@ -825,6 +867,26 @@ private fun Header(
             // control.
             if (friends.isNotEmpty()) {
                 FriendFaces(friends, onOpenFriends)
+            }
+
+            // The other way into search, drawn as the same round pane as the
+            // account picture beside it: the reference puts both here, and the
+            // bar below already had a search of its own for the thumb.
+            LiquidButton(
+                onClick = onOpenSearch,
+                backdrop = backdrop,
+                modifier = Modifier
+                    .padding(start = 10.dp)
+                    .size(46.dp),
+                contentHeight = 46.dp,
+                contentPadding = 0.dp,
+            ) {
+                Icon(
+                    PhosphorIcons.Bold.MagnifyingGlass,
+                    contentDescription = stringResource(R.string.search),
+                    tint = Ink,
+                    modifier = Modifier.size(20.dp),
+                )
             }
 
             dev.lelonio.square.ui.components.ProfilePicture(
@@ -849,27 +911,71 @@ private fun Header(
 
         // The chips carry the header's bottom margin with them; without them
         // the list would start against the app's own name.
-        if (showFilters) FilterRow(highlighted, chips, backdrop, onFilter) else Spacer(Modifier.height(16.dp))
+        if (showFilters) HomeTabs(highlighted, chips, backdrop, onFilter) else Spacer(Modifier.height(16.dp))
     }
 }
 
 @Composable
-private fun FilterRow(selected: Feed, chips: List<Feed>, backdrop: Backdrop, onSelect: (Feed) -> Unit) {
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(top = 18.dp, bottom = 6.dp).then(dev.lelonio.square.ui.components.SideScrollNoBack),
+private fun HomeTabs(selected: Feed, chips: List<Feed>, backdrop: Backdrop, onSelect: (Feed) -> Unit) {
+    // The row as it stands in the reference: not five separate chips but one
+    // pane divided into slots, the lit one sunk into the glass. One flat
+    // LiquidButton carries the material; the slots on top of it are the
+    // controls, and the capsule they sit in is the same shape as the bar at
+    // the foot of the screen.
+    val shape = ContinuousCapsule()
+    Box(
+        Modifier
+            .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp)
+            .fillMaxWidth()
+            .softShadow(shape, elevation = 20.dp, spot = 0.4f),
     ) {
-        items(chips, key = { it.name }) { entry ->
-            dev.lelonio.square.ui.components.FilterChip(
-                backdrop = backdrop,
-                label = stringResource(entry.label),
-                selected = entry == selected,
-                onClick = { onSelect(entry) },
-            )
+        LiquidButton(
+            onClick = {},
+            backdrop = backdrop,
+            isInteractive = false,
+            flat = true,
+            shape = shape,
+            modifier = Modifier.fillMaxWidth(),
+            contentHeight = TAB_BAR_HEIGHT,
+            contentPadding = 4.dp,
+        ) {
+            chips.forEach { entry ->
+                val isOn = entry == selected
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(shape)
+                        .background(
+                            if (isOn) Color.White.copy(alpha = 0.18f) else Color.Transparent,
+                        )
+                        .pressable({ onSelect(entry) }, shape = shape, pressedScale = 0.96f),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Icon(
+                        entry.icon,
+                        contentDescription = null,
+                        tint = if (isOn) Ink else Ink.copy(alpha = 0.58f),
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Text(
+                        stringResource(entry.label),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = if (isOn) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (isOn) Ink else Ink.copy(alpha = 0.62f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+            }
         }
     }
 }
+
+/** Tall enough for an icon and a label, and the shape of the bottom bar. */
+private val TAB_BAR_HEIGHT = 60.dp
 
 /**
  * One release, the full width of the page.
@@ -1229,8 +1335,18 @@ private fun Heading(text: String, strapline: String? = null, top: androidx.compo
                 modifier = Modifier.padding(bottom = 2.dp),
             )
         }
-        Text(text, style = MaterialTheme.typography.headlineLarge)
-    }
+                // The little equaliser the reference puts in front of a shelf's name:
+        // it says "this is a row of music" before the title is read.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                PhosphorIcons.Fill.Waveform,
+                contentDescription = null,
+                tint = Ink.copy(alpha = 0.7f),
+                modifier = Modifier.padding(end = 8.dp).size(20.dp),
+            )
+            Text(text, style = MaterialTheme.typography.headlineLarge)
+        }
+}
 }
 
 /**

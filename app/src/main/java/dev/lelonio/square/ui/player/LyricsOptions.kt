@@ -322,7 +322,19 @@ fun LyricsCreditLine(credit: dev.lelonio.square.data.LyricsCredit, modifier: Mod
     val uploadedBy = stringResource(R.string.lyrics_uploaded_by)
     val madeBy = stringResource(R.string.lyrics_made_by)
     val text = androidx.compose.ui.text.buildAnnotatedString {
-        append(from)
+        // The provider's name is a link where its terms ask for one.
+        if (credit.providerUrl != null) {
+            withLink(
+                androidx.compose.ui.text.LinkAnnotation.Url(
+                    credit.providerUrl,
+                    androidx.compose.ui.text.TextLinkStyles(
+                        androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.SemiBold),
+                    ),
+                ),
+            ) { append(from) }
+        } else {
+            append(from)
+        }
         fun person(label: String, name: String?, url: String?) {
             if (name == null) return
             append(" · ")

@@ -20,6 +20,10 @@ on:
       - 'website/**'
       - '**.md'
       - 'docs/**'
+      # The APKs kept under deliverables/ are copies of what a release
+      # already published. Committing one must not start a build that
+      # replaces those assets with files that no manifest describes.
+      - 'deliverables/**'
   workflow_dispatch:
 
 permissions:

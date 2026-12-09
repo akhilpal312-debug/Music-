@@ -1,3 +1,22 @@
+## What's new in 1.2.4
+
+- **A rebuilt Radio page.** Spotify's own mixes come first, each under its own
+  heading, and then a station for every artist the account plays. A section is
+  a small spaced strap, its name in the display face and a See all pill that
+  opens the rest of the row; the cards are two columns of portraits with the
+  cover, a pane along the foot that names the station and what it is, a mark in
+  one corner and a play button in the other.
+- **Three more lyric sources.** SimpMusic, Lastwave and LiriQo sit after Apple
+  Music and Better Lyrics and before the line-timed ones, because their
+  archives carry word timings. Apple Music, Better Lyrics, LRCLIB, NetEase and
+  KuGou are all still there, in the order they were.
+- **One reader for the new three.** LRC, enhanced LRC, TTML, YRC, KRC and QRC
+  are read into the same timed lines the player already scrolls, so the words
+  follow the playback clock rather than a timer of their own. Each source has
+  its own timeout, rate limit and error path, and the credit line under the
+  lyrics links to the source that answered.
+- Settings lists all eight lyric sources with those links.
+
 ## What's new in 1.2.3
 
 - **The player's picture is a stack of cards now.** The playing sleeve sits in
