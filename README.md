@@ -21,8 +21,14 @@
   <a href="docs/DEVELOPMENT.md"><b>Building</b></a>
 </p>
 
-| Player | Lyrics | Effects |
-| :---
+| Player | Lyrics | Radio |
+| :---: | :---: | :---: |
+| ![The player](docs/screenshots/player.jpg) | ![Synced lyrics](docs/screenshots/lyrics.jpg) | ![Radio stations and moods](docs/screenshots/radio.jpg) |
+
+| Home | New | Search |
+| :---: | :---: | :---: |
+| ![Home shelves](docs/screenshots/home.jpg) | ![New releases and charts](docs/screenshots/new.jpg) | ![Search](docs/screenshots/search.jpg) |
+
 ## Features
 
 ### Two sources, one app
