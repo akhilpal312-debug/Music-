@@ -118,10 +118,10 @@ export function HeroSection() {
           <div className="relative w-[52%] translate-x-4 sm:translate-x-6">
             <div className="animate-float">
               <PhoneMockup
-                src="/img/lyrics.png"
+                src="/img/lyrics.jpg"
                 alt="Comfort lyrics screen with time-synced lyrics"
-                width={1080}
-                height={2392}
+                width={720}
+                height={1600}
                 priority
                 sizes="(max-width: 768px) 30vw, 210px"
                 className="rotate-[-7deg] opacity-95"
@@ -131,10 +131,10 @@ export function HeroSection() {
           <div className="relative -ml-8 w-[58%] sm:-ml-10">
             <div className="animate-float [animation-delay:-3s]">
               <PhoneMockup
-                src="/img/player.png"
+                src="/img/player.jpg"
                 alt="Comfort now playing screen with album artwork and controls"
-                width={1080}
-                height={2392}
+                width={720}
+                height={1600}
                 priority
                 sizes="(max-width: 768px) 34vw, 240px"
                 className="rotate-[5deg]"

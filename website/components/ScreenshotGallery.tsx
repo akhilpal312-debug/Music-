@@ -25,7 +25,7 @@ export function ScreenshotGallery() {
           <p className="section-sub">Every detail designed around your music.</p>
         </Reveal>
 
-        <div className="mt-12 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+        <div className="mt-12 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
           {screenshots.map((shot, i) => (
             <Reveal key={shot.title} delay={i * 0.06}>
               <button
@@ -40,7 +40,7 @@ export function ScreenshotGallery() {
                     alt={`Comfort ${shot.title} screen`}
                     width={shot.width}
                     height={shot.height}
-                    sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 260px"
+                    sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 320px"
                     className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.03]"
                   />
                   <span className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full border border-white/20 bg-black/30 text-pearl opacity-0 backdrop-blur transition group-hover:opacity-100">
