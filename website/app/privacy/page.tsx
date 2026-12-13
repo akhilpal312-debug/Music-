@@ -24,7 +24,7 @@ export default function PrivacyPage() {
 
         <h1 className="mt-8 font-display text-4xl tracking-tight sm:text-5xl">Privacy Policy</h1>
         <p className="mt-3 text-xs uppercase tracking-[0.18em] text-silver/60">
-          Last updated 21 November 2026
+          Last updated 13 December 2026
         </p>
 
         <div className="mt-8 space-y-6 text-sm leading-relaxed text-silver">
@@ -47,8 +47,37 @@ export default function PrivacyPage() {
                 or an email list.
               </li>
               <li>
+                A download is counted once when the file is requested, so the public counter shows
+                real downloads. The counter stores the release version, the file type and the time.
+                It does not store your name, email address or IP address.
+              </li>
+              <li>
                 Like any web host, the hosting provider records standard technical request logs
                 (IP address, user agent, requested path) for security and reliability.
+              </li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="text-base font-medium text-pearl">Download statistics</h2>
+            <p className="mt-3">
+              The website shows a public download counter. It combines two numbers: downloads
+              started on this website, and downloads of the release files counted by the GitHub
+              releases API. The first number is written to a database when the download link is
+              used. The second is read from GitHub and cached on our server.
+            </p>
+            <ul className="mt-3 list-disc space-y-2 pl-5">
+              <li>
+                Automated requests, crawlers and link previews are not counted. Opening a page is
+                never counted as a download.
+              </li>
+              <li>
+                A repeated request for the same file within two minutes is counted once.
+              </li>
+              <li>
+                The app sends one anonymous first-launch report, described below. It is shown as
+                &ldquo;First app launches&rdquo;, which counts installations that opened the app,
+                not unique people.
               </li>
             </ul>
           </section>
@@ -73,6 +102,13 @@ export default function PrivacyPage() {
               <li>
                 Files you download for offline listening stay in the app&apos;s storage on your
                 device.
+              </li>
+              <li>
+                The first time Comfort is opened after installation, it sends one anonymous report:
+                a random installation id made on the device, and the app version. A second report
+                for the same installation is not sent. It contains no email address, password,
+                phone number or account details, and it is not linked to what you listen to.
+                Playback works the same if the report never arrives.
               </li>
             </ul>
           </section>

@@ -45,3 +45,8 @@ build-release.sh
 original/
 assets/
 *.log
+
+# Environment files: keys never go into the repository
+website/.env*.local
+website/.env
+.env*.local

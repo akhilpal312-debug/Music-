@@ -35,8 +35,7 @@ export function DownloadSection() {
 
                 <div className="mt-8 flex flex-wrap items-center gap-3">
                   <a
-                    href={site.apk.path}
-                    download={site.apk.fileName}
+                    href={`/api/download?type=apk&version=${site.apk.versionName}`}
                     className="btn-primary group px-7 py-3.5"
                   >
                     <Download className="h-4 w-4" />

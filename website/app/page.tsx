@@ -4,6 +4,7 @@ import { FeatureSection } from "@/components/FeatureSection";
 import { ScreenshotGallery } from "@/components/ScreenshotGallery";
 import { AboutSection } from "@/components/AboutSection";
 import { DeveloperCard } from "@/components/DeveloperCard";
+import { DownloadStats } from "@/components/DownloadStats";
 import { DownloadSection } from "@/components/DownloadSection";
 import { Footer } from "@/components/Footer";
 import { site } from "@/lib/site";
@@ -37,6 +38,7 @@ export default function HomePage() {
         <ScreenshotGallery />
         <AboutSection />
         <DeveloperCard />
+        <DownloadStats />
         <DownloadSection />
       </main>
       <Footer />

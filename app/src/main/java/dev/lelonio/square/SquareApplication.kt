@@ -147,11 +147,16 @@ class SquareApplication : Application(), ImageLoaderFactory {
             preferences.spotifyDj.collect { dev.lelonio.square.backend.spotify.SpotifyDj.enabled = it }
         }
 
-        // Not a feature: a line in the log saying whether this install has been
-        // compiled ahead of time yet. See reportProfileStatus.
+        // Whether this install has been compiled ahead of time yet. See
+        // reportProfileStatus.
         reportProfileStatus(
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()),
         )
+
+        // One anonymous first-launch report for the website's counter. See
+        // FirstLaunch: it never repeats, never blocks, and carries nothing
+        // beyond a random installation id.
+        dev.lelonio.square.analytics.FirstLaunch.report(this)
     }
 
     val tokenStore: TokenStore by lazy { TokenStore(this) }
