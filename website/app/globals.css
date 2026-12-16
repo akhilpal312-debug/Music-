@@ -74,6 +74,90 @@ body {
   transform: translateY(24px);
 }
 
+/* Glass range slider used by the player for progress and volume. */
+input[type="range"].range-glass {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #f4dcba 0%,
+    #e9cba3 var(--fill, 0%),
+    rgba(255, 255, 255, 0.14) var(--fill, 0%),
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  outline: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+input[type="range"].range-glass::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: #fff7ea;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55), 0 0 0 4px rgba(233, 203, 163, 0.12);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].range-glass:active::-webkit-slider-thumb {
+  transform: scale(1.18);
+}
+
+input[type="range"].range-glass::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: #fff7ea;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55), 0 0 0 4px rgba(233, 203, 163, 0.12);
+}
+
+input[type="range"].range-glass:focus-visible {
+  outline: 2px solid rgba(233, 203, 163, 0.75);
+  outline-offset: 6px;
+}
+
+/* The three little bars shown beside the song that is playing. */
+.eq-bar {
+  display: block;
+  width: 2px;
+  height: 100%;
+  border-radius: 999px;
+  background: #e9cba3;
+  transform-origin: bottom;
+  animation: eq-bounce 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes eq-bounce {
+  0% {
+    transform: scaleY(0.3);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+/* Tidal-style animated glow behind the brand wordmark. */
+.aurora {
+  background: linear-gradient(115deg, rgba(233, 203, 163, 0.2), rgba(223, 168, 146, 0.1), rgba(233, 203, 163, 0.16));
+  background-size: 200% 200%;
+  animation: aurora-shift 14s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -1,9 +1,13 @@
+import apk from "@/lib/apk.json";
+
 export const site = {
-  name: "Comfort",
-  tagline: "Feel the Music, Live in Comfort",
+  name: "Comfort Music",
+  appName: "Comfort",
+  tagline: "Your Music, Your Comfort",
+  title: "Comfort Music – Your Music, Your Comfort",
   description:
-    "Comfort is a premium Android music player. Stream, play and enjoy your favourite songs with a smooth, elegant experience — free and open source.",
-  url: "https://comfort-akhilpal312-9636.vercel.app",
+    "Comfort Music is the official website of Comfort, the free Android music player by Akhil. Discover music, search songs, play real previews in your browser and download the Comfort Android app.",
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://comfort-music.pages.dev").replace(/\/$/, ""),
   developer: {
     name: "Akhil",
     role: "Developer & Creator",
@@ -13,30 +17,38 @@ export const site = {
   },
   repo: "https://github.com/akhilpal312-debug/Music-",
   issues: "https://github.com/akhilpal312-debug/Music-/issues",
+  releases: "https://github.com/akhilpal312-debug/Music-/releases",
   license: "GPL-3.0",
-  apk: {
-    versionName: "1.2.4",
-    versionCode: 7,
-    packageId: "com.akhil.comfort",
-    format: "APK",
-    fileName: "Comfort-v1.2.4.apk",
-    path: "/downloads/Comfort-v1.2.4.apk",
-    sizeBytes: 27432354,
-    sizeLabel: "27.4 MB",
-    sha256: "68bf518668c2c2cf9588004039c4238e71cc5dfdaa6c9cd23f7bfd84919058b1",
-    releaseDate: "9 December 2026",
-    minSdk: 26,
-    targetSdk: 35,
-    architectures: "arm64-v8a · armeabi-v7a",
-  },
+  apk,
 } as const;
 
-export const navLinks = [
-  { label: "Home", href: "#home" },
-  { label: "Features", href: "#features" },
-  { label: "Screenshots", href: "#screenshots" },
-  { label: "Download", href: "#download" },
-  { label: "About", href: "#about" },
+export const primaryNav = [
+  { label: "Home", href: "/" },
+  { label: "Discover", href: "/discover" },
+  { label: "Playlists", href: "/playlists" },
+  { label: "Favorites", href: "/favorites" },
+  { label: "Player", href: "/player" },
+  { label: "Features", href: "/features" },
+  { label: "Download", href: "/download" },
+] as const;
+
+export const mobileExtraNav = [
+  { label: "Search", href: "/search" },
+  { label: "About Developer", href: "/about" },
+  { label: "Support", href: "/support" },
+] as const;
+
+export const footerNav = [
+  { label: "Home", href: "/" },
+  { label: "Music Discovery", href: "/discover" },
+  { label: "Search", href: "/search" },
+  { label: "Playlists", href: "/playlists" },
+  { label: "Favorites", href: "/favorites" },
+  { label: "Music Player", href: "/player" },
+  { label: "Features", href: "/features" },
+  { label: "Download App", href: "/download" },
+  { label: "About Developer", href: "/about" },
+  { label: "Support", href: "/support" },
 ] as const;
 
 export const features = [
