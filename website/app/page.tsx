@@ -1,5 +1,4 @@
 import { HeroSection } from "@/components/HeroSection";
-import { WebPlayerPromo } from "@/components/WebPlayerPromo";
 import { FeatureSection } from "@/components/FeatureSection";
 import { ScreenshotGallery } from "@/components/ScreenshotGallery";
 import { AboutSection } from "@/components/AboutSection";
@@ -82,7 +81,6 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify([appLd, websiteLd, itemListLd]) }}
       />
       <HeroSection />
-      <WebPlayerPromo />
       <FeatureSection />
       <ScreenshotGallery />
       <AboutSection />

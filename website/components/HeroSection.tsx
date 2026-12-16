@@ -1,14 +1,16 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Check, Download, Play, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Play, Sparkles } from "lucide-react";
 import { PhoneMockup } from "@/components/PhoneMockup";
+import { Lightbox } from "@/components/Lightbox";
 import { site } from "@/lib/site";
 
-const indicators = ["Real previews in your browser", "Full app free & open source", "No sign-up needed"];
+const indicators = ["Fast & smooth", "100% free", "Open source"];
 
 export function HeroSection() {
+  const [demo, setDemo] = useState<number | null>(null);
   const reduce = useReducedMotion();
 
   const enter = (delay: number) =>
@@ -21,7 +23,7 @@ export function HeroSection() {
         };
 
   return (
-    <section id="home" className="relative overflow-hidden pb-20 pt-32 sm:pt-36 lg:pb-28">
+    <section id="home" className="relative overflow-hidden pt-32 pb-20 sm:pt-36 lg:pb-28">
       {/* soft brand glow */}
       <div
         aria-hidden
@@ -54,45 +56,37 @@ export function HeroSection() {
         <div>
           <motion.span {...enter(0)} className="eyebrow">
             <Sparkles className="h-3.5 w-3.5" />
-            Official website of Comfort
+            Premium Music Player
           </motion.span>
 
           <motion.h1
             {...enter(0.05)}
-            className="mt-6 font-display text-[4.5rem] leading-[0.86] tracking-tight sm:text-[5.75rem] lg:text-[7.25rem]"
+            className="mt-6 font-display text-[4.25rem] leading-[0.88] tracking-tight sm:text-[5.5rem] lg:text-[7rem]"
           >
             <span className="gradient-text">Comfort</span>
-            <span className="mt-1 block text-[2.35rem] italic leading-none text-pearl/85 sm:text-[2.9rem] lg:text-[3.35rem]">
-              Music
-            </span>
           </motion.h1>
 
           <motion.p
             {...enter(0.12)}
             className="mt-5 font-display text-2xl italic text-pearl/90 sm:text-[1.75rem]"
           >
-            {site.tagline}
+            {site.legacyTagline}
           </motion.p>
 
-          <motion.p
-            {...enter(0.18)}
-            className="mt-5 max-w-xl text-sm leading-relaxed text-silver sm:text-base"
-          >
-            Welcome to {site.name} — the home of Comfort, the free Android music player by{" "}
-            {site.developer.name}. Play real official previews right here in your browser, then
-            download the app for full streaming, offline listening and synced lyrics.
+          <motion.p {...enter(0.18)} className="mt-5 max-w-xl text-sm leading-relaxed text-silver sm:text-base">
+            A premium music player for everyone. Stream, play and enjoy your favourite songs with a
+            smooth and elegant experience.
           </motion.p>
 
           <motion.div {...enter(0.24)} className="mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/player" className="btn-primary group px-7 py-3.5">
-              <Play className="h-4 w-4 fill-current" />
-              Open Web Player
-              <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-            </Link>
-            <Link href="/download" className="btn-ghost px-6 py-3.5">
-              <Download className="h-4 w-4" />
+            <a href="#download" className="btn-primary group px-7 py-3.5">
               Download App
-            </Link>
+              <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            </a>
+            <button type="button" onClick={() => setDemo(2)} className="btn-ghost px-6 py-3.5">
+              <Play className="h-4 w-4" />
+              Watch Demo
+            </button>
           </motion.div>
 
           <motion.ul {...enter(0.3)} className="mt-10 flex flex-wrap gap-x-6 gap-y-3">
@@ -149,6 +143,8 @@ export function HeroSection() {
           </div>
         </motion.div>
       </div>
+
+      <Lightbox index={demo} onClose={() => setDemo(null)} onChange={setDemo} />
     </section>
   );
 }

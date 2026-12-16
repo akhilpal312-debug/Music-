@@ -4,6 +4,7 @@ export const site = {
   name: "Comfort Music",
   appName: "Comfort",
   tagline: "Your Music, Your Comfort",
+  legacyTagline: "Feel the Music, Live in Comfort",
   title: "Comfort Music – Your Music, Your Comfort",
   description:
     "Comfort Music is the official website of Comfort, the free Android music player by Akhil. Discover music, search songs, play real previews in your browser and download the Comfort Android app.",
@@ -21,6 +22,14 @@ export const site = {
   license: "GPL-3.0",
   apk,
 } as const;
+
+export const legacyNavLinks = [
+  { label: "Home", href: "#home" },
+  { label: "Features", href: "#features" },
+  { label: "Screenshots", href: "#screenshots" },
+  { label: "Download", href: "#download" },
+  { label: "About", href: "#about" },
+] as const;
 
 export const primaryNav = [
   { label: "Home", href: "/" },
