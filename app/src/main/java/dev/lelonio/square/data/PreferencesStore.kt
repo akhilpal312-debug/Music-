@@ -127,17 +127,36 @@ class PreferencesStore(context: Context) {
         prefs.edit().putString(KEY_PREFERRED_LYRICS, value).apply()
     }
 
-    /** How the lyrics are drawn: animated word by word, or as plain lines. */
-    enum class LyricsStyle { ANIMATED, CLASSIC }
+    /**
+     * How the lyrics are drawn.
+     *
+     * VERSE, CONSTELLATIONS and CONTINUOUS_LINE are the upgraded modes from
+     * the reference; ANIMATED and CLASSIC are the styles Comfort already had
+     * and stay selectable, as does any value saved before this change.
+     */
+    enum class LyricsStyle { VERSE, CONSTELLATIONS, CONTINUOUS_LINE, ANIMATED, CLASSIC }
 
     private val _lyricsStyle = MutableStateFlow(
-        LyricsStyle.entries.firstOrNull { it.name == prefs.getString(KEY_LYRICS_STYLE, null) } ?: LyricsStyle.ANIMATED,
+        LyricsStyle.entries.firstOrNull { it.name == prefs.getString(KEY_LYRICS_STYLE, null) } ?: LyricsStyle.VERSE,
     )
     val lyricsStyle: StateFlow<LyricsStyle> = _lyricsStyle.asStateFlow()
 
     fun setLyricsStyle(value: LyricsStyle) {
         _lyricsStyle.value = value
         prefs.edit().putString(KEY_LYRICS_STYLE, value.name).apply()
+    }
+
+    /** How the flowing wave line behind the lyrics behaves. */
+    enum class LyricsWave { OFF, AMBIENT, VOCAL_REACTIVE, PLAYBACK }
+
+    private val _lyricsWave = MutableStateFlow(
+        LyricsWave.entries.firstOrNull { it.name == prefs.getString(KEY_LYRICS_WAVE, null) } ?: LyricsWave.PLAYBACK,
+    )
+    val lyricsWave: StateFlow<LyricsWave> = _lyricsWave.asStateFlow()
+
+    fun setLyricsWave(value: LyricsWave) {
+        _lyricsWave.value = value
+        prefs.edit().putString(KEY_LYRICS_WAVE, value.name).apply()
     }
 
     /** How YouTube Music's sound is chosen; see [youtubeQuality]. */
@@ -555,6 +574,7 @@ class PreferencesStore(context: Context) {
         const val KEY_THEME_MODE = "theme_mode"
         const val KEY_YOUTUBE_QUALITY = "youtube_quality"
         const val KEY_LYRICS_STYLE = "lyrics_style"
+        const val KEY_LYRICS_WAVE = "lyrics_wave"
         const val KEY_PURE_BLACK = "pure_black"
         const val KEY_SERIF_ARTIST_NAMES = "serif_artist_names"
         const val KEY_LYRICS_FOLDER = "lyrics_folder"

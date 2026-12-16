@@ -223,6 +223,9 @@ class PcmMixer {
                 if (channel.slot.held && !channel.orphaned) continue
                 channel.mixInto(block, BLOCK_FRAMES, framesWritten)
             }
+            if (active.isNotEmpty()) {
+                dev.lelonio.square.playback.AudioEnergy.tapPcmFloat(block, BLOCK_FRAMES)
+            }
             var offset = 0
             while (offset < block.size && running) {
                 val wrote = track.write(block, offset, block.size - offset, AudioTrack.WRITE_BLOCKING)

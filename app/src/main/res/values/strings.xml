@@ -745,6 +745,14 @@
     <string name="lyrics_style_title">Style</string>
     <string name="lyrics_style_animated">Animated</string>
     <string name="lyrics_style_classic">Classic</string>
+    <string name="lyrics_style_verse">Verse</string>
+    <string name="lyrics_style_constellations">Constellations</string>
+    <string name="lyrics_style_continuous">Continuous Line</string>
+    <string name="lyrics_wave_title">Wave line</string>
+    <string name="lyrics_wave_off">Off</string>
+    <string name="lyrics_wave_ambient">Ambient</string>
+    <string name="lyrics_wave_vocal">Vocal reactive</string>
+    <string name="lyrics_wave_playback">Playback</string>
     <string name="lyrics_word">Word by word</string>
     <string name="lyrics_line">By line</string>
     <string name="lyrics_unsynced">Not synced</string>

@@ -605,6 +605,14 @@
     <string name="lyrics_style_title">शैली</string>
     <string name="lyrics_style_animated">एनिमेटेड</string>
     <string name="lyrics_style_classic">क्लासिक</string>
+    <string name="lyrics_style_verse">वर्स</string>
+    <string name="lyrics_style_constellations">कॉन्स्टेलेशन</string>
+    <string name="lyrics_style_continuous">कंटीन्यूअस लाइन</string>
+    <string name="lyrics_wave_title">वेव लाइन</string>
+    <string name="lyrics_wave_off">बंद</string>
+    <string name="lyrics_wave_ambient">एम्बिएंट</string>
+    <string name="lyrics_wave_vocal">वोकल रिएक्टिव</string>
+    <string name="lyrics_wave_playback">प्लेबैक</string>
     <string name="lyrics_word">शब्द-दर-शब्द</string>
     <string name="lyrics_line">पंक्ति-दर-पंक्ति</string>
     <string name="lyrics_unsynced">सिंक नहीं</string>

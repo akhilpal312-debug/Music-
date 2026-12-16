@@ -2974,6 +2974,8 @@ private fun LyricsStage(
         (context.applicationContext as dev.lelonio.square.SquareApplication).preferences
     }
     val style by preferences.lyricsStyle.collectAsStateWithLifecycle()
+    val wave by preferences.lyricsWave.collectAsStateWithLifecycle()
+    val reducedMotion = rememberReducedMotion()
     var optionsOpen by remember(query?.uri) { androidx.compose.runtime.mutableStateOf(false) }
 
     // The words shown as late as the listener set for these headphones (#143):
@@ -3076,12 +3078,26 @@ private fun LyricsStage(
     }
 
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        // The flowing wave line sits behind the words and controls; it never takes touch.
+        if (lyrics != null && !optionsOpen && !loading) {
+            LyricsWaveLayer(
+                mode = wave,
+                lyrics = lyrics,
+                positionMs = heardMs,
+                isPlaying = isPlaying,
+                reducedMotion = reducedMotion,
+                durationMs = query?.durationMs ?: 0L,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
         when {
             optionsOpen && query != null -> LyricsOptionsPanel(
                 query = query,
                 current = lyrics?.source,
                 style = style,
                 onStyle = preferences::setLyricsStyle,
+                wave = wave,
+                onWave = preferences::setLyricsWave,
                 onChoose = onChosen,
                 onDismiss = { optionsOpen = false },
                 backdrop = backdrop,
@@ -3116,14 +3132,51 @@ private fun LyricsStage(
                 },
                 LocalLayoutDirection provides songDirection,
             ) {
-                LyricsView(
-                    lyrics = shown ?: lyrics,
-                    positionMs = heardMs,
-                    isPlaying = isPlaying,
-                    showTranslation = translated || romanized,
-                    onSeek = seekHeard,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                val content = shown ?: lyrics
+                val duration = query?.durationMs ?: 0L
+                when (style) {
+                    dev.lelonio.square.data.PreferencesStore.LyricsStyle.VERSE -> VerseLyricsView(
+                        lyrics = content,
+                        positionMs = heardMs,
+                        isPlaying = isPlaying,
+                        showTranslation = translated || romanized,
+                        reducedMotion = reducedMotion,
+                        durationMs = duration,
+                        onSeek = seekHeard,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+
+                    dev.lelonio.square.data.PreferencesStore.LyricsStyle.CONSTELLATIONS -> ConstellationsLyricsView(
+                        lyrics = content,
+                        positionMs = heardMs,
+                        isPlaying = isPlaying,
+                        showTranslation = translated || romanized,
+                        reducedMotion = reducedMotion,
+                        durationMs = duration,
+                        onSeek = seekHeard,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+
+                    dev.lelonio.square.data.PreferencesStore.LyricsStyle.CONTINUOUS_LINE -> ContinuousLineLyricsView(
+                        lyrics = content,
+                        positionMs = heardMs,
+                        isPlaying = isPlaying,
+                        showTranslation = translated || romanized,
+                        reducedMotion = reducedMotion,
+                        durationMs = duration,
+                        onSeek = seekHeard,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+
+                    else -> LyricsView(
+                        lyrics = content,
+                        positionMs = heardMs,
+                        isPlaying = isPlaying,
+                        showTranslation = translated || romanized,
+                        onSeek = seekHeard,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
         }
 

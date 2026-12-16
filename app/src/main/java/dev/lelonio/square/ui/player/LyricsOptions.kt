@@ -12,6 +12,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,6 +57,7 @@ import dev.lelonio.square.backend.lyrics.LyricsQuery
 import dev.lelonio.square.backend.lyrics.LyricsSource
 import dev.lelonio.square.data.Lyrics
 import dev.lelonio.square.data.PreferencesStore.LyricsStyle
+import dev.lelonio.square.data.PreferencesStore.LyricsWave
 import dev.lelonio.square.ui.glass.backdrop.Backdrop
 import dev.lelonio.square.ui.glass.pressable
 import kotlinx.coroutines.launch
@@ -95,12 +98,15 @@ fun LyricsSourceChip(source: String?, backdrop: Backdrop, onClick: () -> Unit, m
  * source with anything, so what the others hold is only known by asking them.
  * Each row fills in as its own answer arrives.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LyricsOptionsPanel(
     query: LyricsQuery,
     current: String?,
     style: LyricsStyle,
     onStyle: (LyricsStyle) -> Unit,
+    wave: LyricsWave = LyricsWave.PLAYBACK,
+    onWave: (LyricsWave) -> Unit = {},
     onChoose: (Lyrics) -> Unit,
     onDismiss: () -> Unit,
     backdrop: Backdrop,
@@ -232,17 +238,21 @@ fun LyricsOptionsPanel(
                     }
                 }
                 Heading(stringResource(R.string.lyrics_style_title), top = 10.dp)
-                // Two side by side, on one line: a choice of two does not need
-                // two rows, and the panel has to fit the lyrics' own space.
-                Row(
+                // Chips wrap onto a second row now that there are five styles;
+                // the three upgraded modes come first, the older two stay selectable.
+                FlowRow(
                     Modifier.padding(horizontal = 18.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     LyricsStyle.entries.forEach { option ->
                         val chosen = option == style
                         Text(
                             stringResource(
                                 when (option) {
+                                    LyricsStyle.VERSE -> R.string.lyrics_style_verse
+                                    LyricsStyle.CONSTELLATIONS -> R.string.lyrics_style_constellations
+                                    LyricsStyle.CONTINUOUS_LINE -> R.string.lyrics_style_continuous
                                     LyricsStyle.ANIMATED -> R.string.lyrics_style_animated
                                     LyricsStyle.CLASSIC -> R.string.lyrics_style_classic
                                 },
@@ -251,11 +261,39 @@ fun LyricsOptionsPanel(
                             fontWeight = if (chosen) FontWeight.SemiBold else null,
                             color = if (chosen) Color.Black else GlassInk,
                             modifier = Modifier
-                                .weight(1f)
                                 .clip(RoundedCornerShape(50))
                                 .background(if (chosen) GlassInk else GlassInk.copy(alpha = 0.12f))
                                 .pressable({ onStyle(option) }, shape = RoundedCornerShape(50))
-                                .padding(vertical = 9.dp),
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        )
+                    }
+                }
+                Heading(stringResource(R.string.lyrics_wave_title), top = 10.dp)
+                FlowRow(
+                    Modifier.padding(horizontal = 18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    LyricsWave.entries.forEach { option ->
+                        val chosen = option == wave
+                        Text(
+                            stringResource(
+                                when (option) {
+                                    LyricsWave.OFF -> R.string.lyrics_wave_off
+                                    LyricsWave.AMBIENT -> R.string.lyrics_wave_ambient
+                                    LyricsWave.VOCAL_REACTIVE -> R.string.lyrics_wave_vocal
+                                    LyricsWave.PLAYBACK -> R.string.lyrics_wave_playback
+                                },
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = if (chosen) FontWeight.SemiBold else null,
+                            color = if (chosen) Color.Black else GlassInk,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(if (chosen) GlassInk else GlassInk.copy(alpha = 0.12f))
+                                .pressable({ onWave(option) }, shape = RoundedCornerShape(50))
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         )
                     }

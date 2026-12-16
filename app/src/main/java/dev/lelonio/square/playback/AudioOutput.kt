@@ -505,6 +505,10 @@ class AudioOutput {
         // closed the gate in the first place.
         if (discarding) return
 
+        // A cheap RMS reading for the lyrics wave. Reads a duplicate view only;
+        // the samples and the buffer position handed to playback are untouched.
+        AudioEnergy.tapPcm16(data, sizeInBytes, channels)
+
         val output = synchronized(this) { ensureTrack(sampleRate, channels) } ?: return
         if (voice) leaveVoice()
 

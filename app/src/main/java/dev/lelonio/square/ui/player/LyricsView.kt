@@ -350,7 +350,7 @@ private fun LyricLineItem(
             } else {
                 val shadowBlur = 10f * visualSettings.glowIntensity * visualSettings.lyricsSize
                 val shadowAlpha = (0.85f * visualSettings.glowIntensity).coerceIn(0f, 1f)
-                val style = lyicTextStyle()
+                val style = lyicTextStyle(text = line.text)
 
                 Text(
                     text = line.text,
@@ -391,11 +391,16 @@ private fun LyricLineItem(
 }
 
 /**
- * Character timing calculation helper for fine-grained per-letter synchronization.
+ * Grapheme timing helper for fine-grained per-letter synchronization.
+ *
+ * Each entry is a whole grapheme cluster (a base letter plus every matra,
+ * virama or nukhta attached to it), never a bare combining mark. Callers draw
+ * clusters one by one only for simple scripts; Hindi and Bangla words are
+ * shaped and animated whole (see [KaraokeWordItem]).
  */
 @Immutable
 data class CharacterTiming(
-    val char: Char,
+    val text: String,
     val startMs: Long,
     val endMs: Long,
     val isWhitespace: Boolean,
@@ -405,23 +410,24 @@ fun calculateCharacterTimings(word: LyricWord, piece: String): List<CharacterTim
     val text = piece.trimEnd()
     if (text.isEmpty()) return emptyList()
 
+    val clusters = LyricsText.graphemes(text)
     val durationMs = (word.endMs - word.startMs).coerceAtLeast(1L)
-    val visibleCount = text.count { !it.isWhitespace() }
+    val visibleCount = clusters.count { it.isNotBlank() }
 
     if (visibleCount == 0) {
-        return text.map { CharacterTiming(it, word.startMs, word.endMs, isWhitespace = true) }
+        return clusters.map { CharacterTiming(it, word.startMs, word.endMs, isWhitespace = true) }
     }
 
     var visibleIndex = 0
-    return text.map { ch ->
-        if (ch.isWhitespace()) {
+    return clusters.map { cluster ->
+        if (cluster.isBlank()) {
             val start = if (visibleIndex == 0) word.startMs else word.startMs + (durationMs * visibleIndex) / visibleCount
-            CharacterTiming(ch, start, word.endMs, isWhitespace = true)
+            CharacterTiming(cluster, start.coerceAtMost(word.endMs), word.endMs, isWhitespace = true)
         } else {
             val start = word.startMs + (durationMs * visibleIndex) / visibleCount
             val end = word.startMs + (durationMs * (visibleIndex + 1)) / visibleCount
             visibleIndex++
-            CharacterTiming(ch, start, end, isWhitespace = false)
+            CharacterTiming(cluster, start, end.coerceAtLeast(start), isWhitespace = false)
         }
     }
 }
@@ -595,7 +601,11 @@ fun KaraokeWordItem(
     val charTimings = remember(word, piece) { calculateCharacterTimings(word, piece) }
     val isLetterGroup = remember(word, piece) {
         charTimings.count { !it.isWhitespace } > 1 &&
-            (word.endMs - word.startMs) >= LETTER_GROUP_MIN_MS
+            (word.endMs - word.startMs) >= LETTER_GROUP_MIN_MS &&
+            // Indic words are shaped as one word: splitting Devanagari or
+            // Bengali clusters into separate text runs breaks reordering and
+            // ligatures. Only simple scripts get the letter swell.
+            LyricsText.isSimpleScript(piece.trim())
     }
     val jumpPadding = (12.dp * visualSettings.jumpStrength).coerceAtLeast(8.dp)
 
@@ -617,7 +627,7 @@ fun KaraokeWordItem(
                     text = space,
                     color = Color.Transparent,
                     softWrap = false,
-                    style = lyicTextStyle(isBackground = isBackground),
+                    style = lyicTextStyle(isBackground = isBackground, text = word.text),
                 )
             }
         }
@@ -705,14 +715,16 @@ private fun GlowGlyphText(
 }
 
 @Composable
-private fun lyicTextStyle(isBackground: Boolean = false): TextStyle {
+private fun lyicTextStyle(isBackground: Boolean = false, text: String = ""): TextStyle {
     val visualSettings = LocalLyricVisualSettings.current
     val baseSize = if (isBackground) 18f else 27f
     val baseLineHeight = if (isBackground) 24f else 33f
+    val indic = LyricsText.hasIndicScript(text)
     return MaterialTheme.typography.headlineSmall.copy(
         fontWeight = if (isBackground) FontWeight.SemiBold else FontWeight.Bold,
         fontSize = (baseSize * visualSettings.lyricsSize).sp,
-        lineHeight = (baseLineHeight * visualSettings.lyricsSize).sp,
+        lineHeight = ((if (indic) baseSize * 1.62f else baseLineHeight) * visualSettings.lyricsSize).sp,
+        fontFamily = if (indic) androidx.compose.ui.text.font.FontFamily.SansSerif else null,
     )
 }
 
@@ -726,7 +738,7 @@ private fun KaraokePlainWord(
     modifier: Modifier = Modifier,
 ) {
     val visualSettings = LocalLyricVisualSettings.current
-    val style = lyicTextStyle(isBackground = isBackground)
+    val style = lyicTextStyle(isBackground = isBackground, text = piece)
     val anim = remember(word) {
         GlyphAnimState(WordScaleSpline.at(0f), WordYOffsetSpline.at(0f))
     }
@@ -952,11 +964,11 @@ fun KaraokeLetterItem(
     modifier: Modifier = Modifier,
 ) {
     val visualSettings = LocalLyricVisualSettings.current
-    val style = lyicTextStyle(isBackground = isBackground)
+    val style = lyicTextStyle(isBackground = isBackground, text = timing.text)
 
     if (timing.isWhitespace) {
         Text(
-            text = timing.char.toString(),
+            text = timing.text,
             color = Color.Transparent,
             softWrap = false,
             style = style,
@@ -973,7 +985,7 @@ fun KaraokeLetterItem(
         (12.dp * visualSettings.jumpStrength).coerceAtLeast(8.dp),
         LETTER_GLOW_REACH * visualSettings.glowRadius,
     )
-    val text = remember(timing) { timing.char.toString() }
+    val text = remember(timing) { timing.text }
 
     Box(
         modifier = modifier
